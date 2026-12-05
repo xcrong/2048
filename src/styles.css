@@ -587,19 +587,42 @@ kbd {
   flex: none;
 }
 
+/* 通知系统：默认嵌在布局流里（移动端有通知时棋盘自动让位，绝不遮挡） */
+.toast-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.toast-stack:empty {
+  display: none;
+}
 .toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
-  z-index: 50;
   background: var(--text);
   color: #f9f6f2;
-  font-size: 13.5px;
-  padding: 10px 18px;
+  font-size: 13px;
+  padding: 8px 14px;
   border-radius: 3px;
-  max-width: min(92vw, 480px);
+  border-left: 4px solid transparent;
+  max-width: 100%;
   text-align: center;
+  cursor: pointer;
+  animation: toast-in 0.18s ease-out;
+}
+.toast-success {
+  border-left-color: #6aa84f;
+}
+.toast-warn {
+  border-left-color: #e07b39;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* 移动端：一屏单列，棋盘按剩余高度自适应，功能区收进底部抽屉 */
@@ -643,6 +666,10 @@ kbd {
     flex: 1;
     min-height: 0;
     min-width: 0;
+  }
+  /* 通知出现/消失时棋盘平滑让位 */
+  .board {
+    transition: width 0.15s ease-out;
   }
   .hint,
   .foot {
@@ -843,6 +870,20 @@ kbd {
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-right: 4px;
+  }
+  /* 桌面端空间充裕，通知悬浮于底部中央，不挤布局 */
+  .toast-stack {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 50;
+    width: max-content;
+    max-width: min(92vw, 480px);
+  }
+  .toast {
+    font-size: 13.5px;
+    padding: 10px 18px;
   }
   .controls .btn {
     padding: 12px 18px;

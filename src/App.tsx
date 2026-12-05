@@ -40,6 +40,7 @@ import {
   setMuted,
 } from "./game/sound";
 import { chooseMove } from "./game/ai";
+import { NotifyStack, createNotifier } from "./components/Notify";
 import type { AiRequest, AiResponse } from "./game/ai.worker";
 
 const DIRS: Record<string, Direction> = {
@@ -80,7 +81,8 @@ export default function App() {
   const [future, setFuture] = createSignal<Snapshot[]>([]);
   const [won, setWon] = createSignal(false);
   const [over, setOver] = createSignal(false);
-  const [toast, setToast] = createSignal<string | null>(null);
+  const notifier = createNotifier();
+  const notify = notifier.notify;
   const [saves, setSaves] = createSignal<SaveSlot[]>([]);
   const [saveName, setSaveName] = createSignal("");
   const [installEvt, setInstallEvt] = createSignal<any>(null);
@@ -108,7 +110,6 @@ export default function App() {
     }
   }
 
-  let toastTimer: number | undefined;
   let boardRef: HTMLDivElement | undefined;
   let wrapRef: HTMLDivElement | undefined;
   const [boardPx, setBoardPx] = createSignal(0);
@@ -123,12 +124,6 @@ export default function App() {
     }
     const r = el.getBoundingClientRect();
     setBoardPx(Math.max(0, Math.floor(Math.min(r.width, r.height))));
-  }
-
-  function notify(msg: string) {
-    setToast(msg);
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => setToast(null), 2200);
   }
 
   function snapshot(): Snapshot {
@@ -226,12 +221,12 @@ export default function App() {
     if (reached && !won()) {
       setWon(true);
       if (!quiet) playWin();
-      notify("你拼出了 2048！");
+      notify("你拼出了 2048！", "success");
     }
     if (!canMove(values)) {
       setOver(true);
       if (!quiet) playOver();
-      notify("棋盘已满，对局结束");
+      notify("棋盘已满，对局结束", "warn");
     }
     persist();
   }
@@ -273,15 +268,15 @@ export default function App() {
     if (JSON.stringify(valuesFromTiles(tiles(), SIZE)) !== pending.fingerprint) return;
     if (over()) {
       setAiOn(false);
-      notify("AI 托管结束：棋局已终局");
+      notify("AI 托管结束：棋局已终局", "warn");
       return;
     }
     if (!e.data.dir) {
       setAiOn(false);
-      notify("AI 托管结束：没有可走的步骤了");
+      notify("AI 托管结束：没有可走的步骤了", "warn");
       return;
     }
-    // 拼出 2048 不再弹窗：只响一声 + toast，棋局不断
+    // 拼出 2048 不再弹窗：只响一声 + 发条通知，棋局不断
     setAiDir(e.data.dir);
     setAiDepthReached(e.data.depth);
     applyMove(e.data.dir);
@@ -291,7 +286,7 @@ export default function App() {
     if (!aiOn()) return;
     if (over()) {
       setAiOn(false);
-      notify("AI 托管结束：棋局已终局");
+      notify("AI 托管结束：棋局已终局", "warn");
       return;
     }
     if (aiPending) return; // 上一步还没算完，跳过这一拍，避免请求堆积
@@ -303,7 +298,7 @@ export default function App() {
       const pick = chooseMove(values, { timeBudgetMs: 250, maxDepth });
       if (!pick) {
         setAiOn(false);
-        notify("AI 托管结束：没有可走的步骤了");
+        notify("AI 托管结束：没有可走的步骤了", "warn");
         return;
       }
       setAiDir(pick.dir);
@@ -337,7 +332,7 @@ export default function App() {
     ensureAudio();
     setAiOn(true);
     playClick();
-    notify("AI 托管开始（每秒 2 步），按 G 或按钮停止");
+    notify("AI 托管开始（每秒 2 步），按 G 或按钮停止", "success");
     aiStep();
   }
 
@@ -399,7 +394,7 @@ export default function App() {
     saveAuto(snapshot());
     setSaveName("");
     playClick();
-    notify(`已保存「${name}」`);
+    notify(`已保存「${name}」`, "success");
   }
 
   function loadSave(slot: SaveSlot) {
@@ -408,7 +403,7 @@ export default function App() {
     restore(slot.snapshot, { keepHistory: true });
     setSheet(null);
     playClick();
-    notify(`已载入「${slot.name}」`);
+    notify(`已载入「${slot.name}」`, "success");
   }
 
   function overwriteSave(slot: SaveSlot) {
@@ -417,7 +412,7 @@ export default function App() {
     );
     setSaves(list);
     persistSaves(list);
-    notify(`已用当前棋局覆盖「${slot.name}」`);
+    notify(`已用当前棋局覆盖「${slot.name}」`, "success");
   }
 
   function deleteSave(id: string) {
@@ -435,7 +430,7 @@ export default function App() {
     a.download = `2048-存档-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    notify("已导出全部存档为 JSON");
+    notify("已导出全部存档为 JSON", "success");
   }
 
   async function importFile(file: File | undefined) {
@@ -450,9 +445,9 @@ export default function App() {
         .slice(0, 20);
       setSaves(cleaned);
       persistSaves(cleaned);
-      notify(`已导入 ${cleaned.length} 个存档`);
+      notify(`已导入 ${cleaned.length} 个存档`, "success");
     } catch {
-      notify("导入失败：文件格式不正确");
+      notify("导入失败：文件格式不正确", "warn");
     }
   }
 
@@ -691,6 +686,9 @@ export default function App() {
               帮助
             </button>
           </div>
+
+          {/* 通知：嵌在布局流里，有通知时棋盘自动让位，绝不遮挡棋盘 */}
+          <NotifyStack items={notifier.items()} onClose={notifier.dismiss} />
 
           <div ref={wrapRef} class="board-wrap">
           <div
@@ -950,12 +948,6 @@ export default function App() {
           最大方块 <strong>{maxTile(tiles()) || "—"}</strong>
         </span>
       </footer>
-
-      <Show when={toast()}>
-        <div class="toast" role="status">
-          {toast()}
-        </div>
-      </Show>
     </div>
   );
 }
