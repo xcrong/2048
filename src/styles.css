@@ -261,44 +261,6 @@ kbd {
   background: #5d9744;
 }
 
-/* AI 托管状态徽标 */
-.ai-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  row-gap: 2px;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--text);
-  background: #eee4da;
-  border-radius: var(--radius);
-  padding: 7px 12px;
-  margin: -4px 0 12px;
-}
-.ai-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #6aa84f;
-  animation: ai-pulse 1s ease-in-out infinite;
-  flex: none;
-}
-@keyframes ai-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.45;
-    transform: scale(0.8);
-  }
-}
-.ai-step {
-  font-weight: bold;
-}
-
 /* AI 设置 */
 .ai-setting {
   display: flex;
@@ -587,11 +549,16 @@ kbd {
   flex: none;
 }
 
-/* 通知系统：默认嵌在布局流里（移动端有通知时棋盘自动让位，绝不遮挡） */
+/* 通知系统：右上角弹出堆叠，悬浮不占布局 */
 .toast-stack {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: 12px;
+  z-index: 60;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  width: min(72vw, 320px);
 }
 .toast-stack:empty {
   display: none;
@@ -600,13 +567,14 @@ kbd {
   background: var(--text);
   color: #f9f6f2;
   font-size: 13px;
-  padding: 8px 14px;
+  padding: 9px 14px;
   border-radius: 3px;
-  border-left: 4px solid transparent;
+  border-left: 4px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
   max-width: 100%;
-  text-align: center;
+  text-align: left;
   cursor: pointer;
-  animation: toast-in 0.18s ease-out;
+  animation: toast-in 0.2s ease-out;
 }
 .toast-success {
   border-left-color: #6aa84f;
@@ -617,7 +585,7 @@ kbd {
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateX(16px);
   }
   to {
     opacity: 1;
@@ -666,10 +634,6 @@ kbd {
     flex: 1;
     min-height: 0;
     min-width: 0;
-  }
-  /* 通知出现/消失时棋盘平滑让位 */
-  .board {
-    transition: width 0.15s ease-out;
   }
   .hint,
   .foot {
@@ -871,19 +835,15 @@ kbd {
     overscroll-behavior: contain;
     padding-right: 4px;
   }
-  /* 桌面端空间充裕，通知悬浮于底部中央，不挤布局 */
+  /* 桌面端通知放右上角，与顶栏对齐 */
   .toast-stack {
-    position: fixed;
-    left: 50%;
-    bottom: 24px;
-    transform: translateX(-50%);
-    z-index: 50;
-    width: max-content;
-    max-width: min(92vw, 480px);
+    top: 24px;
+    right: 24px;
+    width: 320px;
   }
   .toast {
     font-size: 13.5px;
-    padding: 10px 18px;
+    padding: 10px 16px;
   }
   .controls .btn {
     padding: 12px 18px;

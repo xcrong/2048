@@ -58,13 +58,6 @@ const DIRS: Record<string, Direction> = {
   D: "right",
 };
 
-const DIR_ARROW: Record<Direction, string> = {
-  up: "↑",
-  down: "↓",
-  left: "←",
-  right: "→",
-};
-
 /** AI 托管步速：固定每秒 2 步，看海节奏 */
 const AI_STEP_MS = 500;
 
@@ -97,9 +90,7 @@ export default function App() {
   };
   const [sheet, setSheet] = createSignal<SheetKind | null>(null);
   const [aiOn, setAiOn] = createSignal(false);
-  const [aiDir, setAiDir] = createSignal<Direction | null>(null);
   const [aiDepth, setAiDepth] = createSignal(AI_DEPTH_DEFAULT);
-  const [aiDepthReached, setAiDepthReached] = createSignal(0);
 
   /** 打开某张卡片：桌面端在侧栏内滚动，移动端打开该卡片的独立弹窗 */
   function gotoCard(kind: SheetKind, id: string) {
@@ -277,8 +268,6 @@ export default function App() {
       return;
     }
     // 拼出 2048 不再弹窗：只响一声 + 发条通知，棋局不断
-    setAiDir(e.data.dir);
-    setAiDepthReached(e.data.depth);
     applyMove(e.data.dir);
   }
 
@@ -301,8 +290,6 @@ export default function App() {
         notify("AI 托管结束：没有可走的步骤了", "warn");
         return;
       }
-      setAiDir(pick.dir);
-      setAiDepthReached(pick.depth);
       applyMove(pick.dir);
       return;
     }
@@ -662,16 +649,6 @@ export default function App() {
             </button>
           </div>
 
-          <Show when={aiOn()}>
-            <div class="ai-badge" role="status">
-              <span class="ai-dot" />
-              AI 托管中 · 每秒 2 步 · 搜{aiDepthReached()}层
-              <Show when={aiDir()} fallback={null}>
-                <span class="ai-step">上一步 {DIR_ARROW[aiDir()!]}</span>
-              </Show>
-            </div>
-          </Show>
-
           <div class="mobile-tabs" role="navigation" aria-label="更多功能">
             <button class="btn sm" onClick={() => gotoCard("saves", "card-saves")}>
               存档
@@ -686,9 +663,6 @@ export default function App() {
               帮助
             </button>
           </div>
-
-          {/* 通知：嵌在布局流里，有通知时棋盘自动让位，绝不遮挡棋盘 */}
-          <NotifyStack items={notifier.items()} onClose={notifier.dismiss} />
 
           <div ref={wrapRef} class="board-wrap">
           <div
@@ -948,6 +922,9 @@ export default function App() {
           最大方块 <strong>{maxTile(tiles()) || "—"}</strong>
         </span>
       </footer>
+
+      {/* 通知：右上角弹出堆叠， transient 悬浮，不挤布局 */}
+      <NotifyStack items={notifier.items()} onClose={notifier.dismiss} />
     </div>
   );
 }
