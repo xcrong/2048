@@ -1,0 +1,24 @@
+{
+  "name": "congrong-2048",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "从容 2048：SolidJS 纯前端 PWA，Cloudflare Worker 静态托管",
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "deploy": "pnpm build && pnpm dlx wrangler deploy"
+  },
+  "dependencies": {
+    "solid-js": "^1.9.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^6.0.3",
+    "vite-plugin-solid": "^2.10.2",
+    "vite-plugin-pwa": "^0.21.1"
+  }
+}

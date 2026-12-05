@@ -1,0 +1,11 @@
+# Cloudflare Worker（纯静态托管）：构建产物 dist 由 Vite 生成，
+# 通过 Workers Static Assets 发布，无需手写 Worker 代码。
+# 绑定方法：Cloudflare Dashboard → Workers → 连接 Git 仓库，
+# 构建命令 pnpm build，部署由本文件自动完成。
+
+name = "congrong-2048"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
