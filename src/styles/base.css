@@ -23,3 +23,30 @@ body {
   outline: 2px solid var(--btn);
   outline-offset: 2px;
 }
+/* RTL（阿拉伯语）：右上拉菜单贴左边缘，通知堆叠镜像到左侧，其余 flex/grid 跟随 dir 自动镜像 */
+[dir="rtl"] .menu-pop-right {
+  right: auto;
+  left: 0;
+}
+[dir="rtl"] .toast-stack {
+  right: auto;
+  left: calc(12px + env(safe-area-inset-left, 0px));
+}
+[dir="rtl"] .toast {
+  border-left: 0;
+  border-right: 4px solid rgba(255, 255, 255, 0.35);
+  text-align: right;
+}
+[dir="rtl"] .toast {
+  animation-name: toast-in-rtl;
+}
+@keyframes toast-in-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

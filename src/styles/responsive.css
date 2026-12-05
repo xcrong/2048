@@ -38,6 +38,26 @@
   .top-btn-text {
     display: none;
   }
+  /* 右上设置菜单：移动端顶栏垂直居中，按钮按 40px 线，标题超长省略 */
+  .menu-wrap {
+    padding-top: 0;
+  }
+  .menu-btn {
+    min-height: 40px;
+  }
+  /* 下拉框按内容自适应宽度，避免从左侧按钮展开时超出屏幕 */
+  .menu-pop {
+    width: auto;
+    min-width: 168px;
+    max-width: calc(100vw - 20px);
+  }
+  .top-title {
+    overflow: hidden;
+  }
+  .title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .install-top {
     display: none;
   }

@@ -1,6 +1,7 @@
 {
   "app.title": "从容 2048",
   "app.subtitle": "合并数字，拼出 2048！",
+  "lang.name": "中文",
 
   "top.sound": "音效",
   "top.muted": "静音",
@@ -123,6 +124,7 @@
   "notify.themeClassic": "已切换到经典主题",
   "notify.langZh": "已切换到中文",
   "notify.langEn": "Switched to English",
+  "notify.langChanged": "已切换语言：{lang}",
   "notify.win": "你拼出了 2048！",
   "notify.over": "棋盘已满，对局结束",
   "notify.aiEndOver": "AI 托管结束：棋局已终局",

@@ -123,17 +123,57 @@ kbd {
   gap: 14px;
   min-height: 0;
 }
-/* 主题/语言切换行（更多抽屉内，各主题共用） */
-.theme-row {
+/* 右上设置菜单：图标按钮 + 下拉框（主题/语言各一个） */
+.menu-wrap {
+  position: relative;
+  flex: none;
+}
+.top-actions .menu-wrap {
+  padding-top: 0;
+}
+.menu-btn {
+  min-height: 36px;
+  min-width: 40px;
+  padding: 8px 10px;
+}
+.menu-ico {
+  font-size: 18px;
+  line-height: 1;
+}
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: transparent;
+  cursor: default;
+}
+.menu-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 51;
   display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
+  flex-direction: column;
+  gap: 10px;
+  width: min(72vw, 260px);
+  background: var(--list-bg);
+  border: 1px solid var(--list-border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  padding: 12px;
 }
-.theme-row .btn {
-  flex: 1;
-  min-height: 44px;
+/* 右上按钮的下拉框贴右边缘展开 */
+.menu-pop-right {
+  left: auto;
+  right: 0;
 }
-.theme-row .theme-on {
+/* 下拉框内直选按钮：通栏左对齐，当前项高亮描边 */
+.menu-pop .pop-item {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 40px;
+}
+.menu-pop .theme-on {
   box-shadow: var(--theme-on-ring);
 }
 

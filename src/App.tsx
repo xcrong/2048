@@ -41,7 +41,7 @@ import {
 import { applyTheme, loadTheme, saveTheme, type Theme } from "./game/theme";
 import { chooseMove } from "./game/ai";
 import { NotifyStack, createNotifier } from "./components/Notify";
-import { formatSaveTime, initLang, lang, setLang, t } from "./i18n";
+import { LANGS, formatSaveTime, initLang, lang, langName, setLang, t } from "./i18n";
 import type { AiRequest, AiResponse } from "./game/ai.worker";
 
 const DIRS: Record<string, Direction> = {
@@ -84,6 +84,8 @@ export default function App() {
   /** 移动端底部抽屉：存档 / 历史 / AI 设置 / 帮助 / 更多各用独立弹窗，不共用 */
   type SheetKind = "saves" | "history" | "ai" | "help" | "more";
   const [sheet, setSheet] = createSignal<SheetKind | null>(null);
+  /** 右上设置菜单：当前展开的是主题还是语言下拉，Esc/点外部关闭 */
+  const [openMenu, setOpenMenu] = createSignal<"theme" | "lang" | null>(null);
   const sheetTitle = () => (sheet() ? t(`sheet.${sheet()}`) : "");
   const [aiOn, setAiOn] = createSignal(false);
   const [aiDepth, setAiDepth] = createSignal(AI_DEPTH_DEFAULT);
@@ -540,6 +542,16 @@ export default function App() {
     startFresh(false);
   });
 
+  // 右上设置菜单：Esc 关闭
+  createEffect(() => {
+    if (openMenu() === null) return;
+    const onDocKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenMenu(null);
+    };
+    window.addEventListener("keydown", onDocKey);
+    onCleanup(() => window.removeEventListener("keydown", onDocKey));
+  });
+
   // 标题跟随语言
   createEffect(() => {
     try {
@@ -595,6 +607,87 @@ export default function App() {
           <p class="subtitle">{t("app.subtitle")}</p>
         </div>
         <div class="top-actions">
+          <div class="menu-wrap">
+            <button
+              class="btn ghost sm menu-btn"
+              aria-haspopup="true"
+              aria-expanded={openMenu() === "theme"}
+              aria-label={t("more.themeLabel")}
+              title={t("more.themeLabel")}
+              onClick={() => {
+                setOpenMenu(openMenu() === "theme" ? null : "theme");
+                playClick();
+              }}
+            >
+              <span class="menu-ico" aria-hidden="true">
+                {theme() === "mc" ? "⛏" : "🌾"}
+              </span>
+            </button>
+            <Show when={openMenu() === "theme"}>
+              <div class="menu-backdrop" onClick={() => setOpenMenu(null)} />
+              <div class="menu-pop menu-pop-right" role="menu" aria-label={t("more.themeLabel")}>
+                <button
+                  class={theme() === "classic" ? "btn sm pop-item theme-on" : "btn sm ghost pop-item"}
+                  aria-pressed={theme() === "classic"}
+                  onClick={() => {
+                    setTheme("classic");
+                    setOpenMenu(null);
+                  }}
+                >
+                  {t("more.classic")}
+                </button>
+                <button
+                  class={theme() === "mc" ? "btn sm pop-item theme-on" : "btn sm ghost pop-item"}
+                  aria-pressed={theme() === "mc"}
+                  onClick={() => {
+                    setTheme("mc");
+                    setOpenMenu(null);
+                  }}
+                >
+                  {t("more.mc")}
+                </button>
+              </div>
+            </Show>
+          </div>
+          <div class="menu-wrap">
+            <button
+              class="btn ghost sm menu-btn"
+              aria-haspopup="true"
+              aria-expanded={openMenu() === "lang"}
+              aria-label={t("more.langLabel")}
+              title={t("more.langLabel")}
+              onClick={() => {
+                setOpenMenu(openMenu() === "lang" ? null : "lang");
+                playClick();
+              }}
+            >
+              <span class="menu-ico" aria-hidden="true">
+                🌐
+              </span>
+            </button>
+            <Show when={openMenu() === "lang"}>
+              <div class="menu-backdrop" onClick={() => setOpenMenu(null)} />
+              <div class="menu-pop menu-pop-right" role="menu" aria-label={t("more.langLabel")}>
+                <For each={LANGS}>
+                  {(l) => (
+                    <button
+                      class={lang() === l ? "btn sm pop-item theme-on" : "btn sm ghost pop-item"}
+                      aria-pressed={lang() === l}
+                      onClick={() => {
+                        setOpenMenu(null);
+                        if (l === lang()) return;
+                        setLang(l);
+                        playClick();
+                        notify(t("notify.langChanged", { lang: langName(l) }), "success");
+                      }}
+                    >
+                      {langName(l)}
+                    </button>
+                  )}
+                </For>
+              </div>
+            </Show>
+          </div>
           <button
             class="btn ghost sm icon-btn"
             aria-label={mutedUi() ? t("top.unmute") : t("top.mute")}
@@ -617,18 +710,6 @@ export default function App() {
               {t("top.install")}
             </button>
           </Show>
-          <button
-            class="btn ghost sm icon-btn"
-            aria-label={theme() === "mc" ? t("top.toClassic") : t("top.toMc")}
-            title={theme() === "mc" ? t("top.toClassic") : t("top.toMc")}
-            aria-pressed={theme() === "mc"}
-            onClick={() => setTheme(theme() === "mc" ? "classic" : "mc")}
-          >
-            <span class="top-ico" aria-hidden="true">
-              {theme() === "mc" ? "🌾" : "⛏"}
-            </span>
-            <span class="top-btn-text">{theme() === "mc" ? t("top.classic") : t("top.mc")}</span>
-          </button>
           <button
             class="btn ghost sm icon-btn"
             aria-label={t("top.help")}
@@ -932,46 +1013,6 @@ export default function App() {
               <h2>{t("more.title")}</h2>
             </div>
             <div class="more-list">
-              <div class="theme-row" role="group" aria-label={t("more.themeLabel")}>
-                <button
-                  class={theme() === "classic" ? "btn sm theme-on" : "btn sm ghost"}
-                  aria-pressed={theme() === "classic"}
-                  onClick={() => setTheme("classic")}
-                >
-                  {t("more.classic")}
-                </button>
-                <button
-                  class={theme() === "mc" ? "btn sm theme-on" : "btn sm ghost"}
-                  aria-pressed={theme() === "mc"}
-                  onClick={() => setTheme("mc")}
-                >
-                  {t("more.mc")}
-                </button>
-              </div>
-              <div class="theme-row" role="group" aria-label={t("more.langLabel")}>
-                <button
-                  class={lang() === "zh-Hans" ? "btn sm theme-on" : "btn sm ghost"}
-                  aria-pressed={lang() === "zh-Hans"}
-                  onClick={() => {
-                    setLang("zh-Hans");
-                    playClick();
-                    notify(t("notify.langZh"), "success");
-                  }}
-                >
-                  {t("more.langZh")}
-                </button>
-                <button
-                  class={lang() === "en" ? "btn sm theme-on" : "btn sm ghost"}
-                  aria-pressed={lang() === "en"}
-                  onClick={() => {
-                    setLang("en");
-                    playClick();
-                    notify(t("notify.langEn"), "success");
-                  }}
-                >
-                  {t("more.langEn")}
-                </button>
-              </div>
               <button
                 class="btn"
                 disabled={!canRedo()}

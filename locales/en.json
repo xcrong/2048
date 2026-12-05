@@ -1,6 +1,7 @@
 {
   "app.title": "Serene 2048",
   "app.subtitle": "Merge tiles, reach 2048!",
+  "lang.name": "English",
 
   "top.sound": "Sound",
   "top.muted": "Muted",
@@ -123,6 +124,7 @@
   "notify.themeClassic": "Switched to classic theme",
   "notify.langZh": "已切换到中文",
   "notify.langEn": "Switched to English",
+  "notify.langChanged": "Language switched to {lang}",
   "notify.win": "You made 2048!",
   "notify.over": "Board full — game over",
   "notify.aiEndOver": "Autoplay stopped: game is over",

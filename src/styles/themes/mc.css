@@ -6,6 +6,10 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  /* 度量归一：与 CN 取同一组中值，消除混排基线差（Latin 自然 100%/0%，见下方依据） */
+  ascent-override: 90%;
+  descent-override: 10%;
+  line-gap-override: 0;
   unicode-range: U+0020-007E, U+00B7, U+2013-2014, U+2026, U+2190-2193;
 }
 @font-face {
@@ -14,6 +18,10 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  /* 度量归一：与 Latin 同一值（CN 自然 83.3%/16.7%，中值取 90%/10%） */
+  ascent-override: 90%;
+  descent-override: 10%;
+  line-gap-override: 0;
   unicode-range: U+23F8, U+24D8, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
 }
 
@@ -121,7 +129,8 @@
 [data-theme="mc"] .overlay-seal {
   /* 像素字只用在标题/棋盘数字/计分数字/终局印章，正文保持系统字体可读 */
   font-family: var(--font-display);
-  line-height: 1;
+  /* 1 → 1.2：像素混排需呼吸空间，防中文下沿被裁并缓和基线差；字号/nowrap 不动 */
+  line-height: 1.2;
 }
 [data-theme="mc"] .title {
   color: #f4f4f4;
