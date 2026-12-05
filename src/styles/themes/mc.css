@@ -132,25 +132,11 @@
   color: #f4f4f4;
   text-shadow: var(--title-shadow);
 }
-/* —— 标题双 span 解耦：品牌与数字各走各的栈/字号/基线，同行不再混排两种像素字 —— */
 [data-theme="mc"] .title-num {
   /* 数字恒用拉丁像素字；去合成粗体，保像素 crisp（h1 的 bold 不再透下来） */
   font-family: "MC Pixel Latin", monospace;
   font-weight: 400;
   vertical-align: baseline;
-}
-[data-theme="mc"] .title-brand {
-  /* 拉丁品牌（en/es/fr/ru）沿用像素栈，随 h1 继承字号/粗体，与改前一致 */
-  vertical-align: baseline;
-}
-/* 中文品牌改走系统粗黑＋保留像素硬阴影：Fusion Pixel 12px 网格字形顶线比
-   Press Start 2P 低约 25% em（实测：CN yMax 75% vs Latin 100%），行盒度量搬不动
-   字形，只能换栈解耦；字号 +9%、上提 0.06em 对齐数字视觉顶线 */
-[data-theme="mc"][lang="zh-Hans"] .title-brand {
-  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  font-weight: 700;
-  font-size: 1.09em;
-  vertical-align: 0.06em;
 }
 [data-theme="mc"] .subtitle {
   color: #cfc6b8;
