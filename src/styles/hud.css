@@ -63,8 +63,24 @@
 .controls .btn {
   flex: 1;
   white-space: nowrap;
+  /* 移动端 4 按钮均分窄列：min-width 归零 + 内容裁剪，否则长文本会撑开布局 */
+  min-width: 0;
+  overflow: hidden;
   /* 首屏主按钮触控高度：原约 37px，提到 42px 达标，用 min-height 不压成 1 行 */
   min-height: 42px;
+}
+/* 按钮内自适应容器：唯一的 flex item，可收缩；字号由 FitLabel 实测逐档缩小，
+   单行完整显示（保底 10px，极限才省略）。注意不能 text-align:center，否则超长
+   文本会左右同时溢出、左侧被裁；短文本由按钮的 justify-content:center 整体居中。 */
+.controls .btn-label {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
 }
 .btn.ai-on {
   background: var(--ai-on-bg);

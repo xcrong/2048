@@ -41,6 +41,7 @@ import {
 import { applyTheme, loadTheme, saveTheme, type Theme } from "./game/theme";
 import { chooseMove } from "./game/ai";
 import { NotifyStack, createNotifier } from "./components/Notify";
+import { FitLabel } from "./components/FitLabel";
 import { LANGS, formatSaveTime, initLang, lang, langName, setLang, t } from "./i18n";
 import type { AiRequest, AiResponse } from "./game/ai.worker";
 
@@ -818,10 +819,10 @@ export default function App() {
 
           <div class="controls">
             <button class="btn primary" onClick={() => startFresh(true)} title={t("controls.newTitle")}>
-              {t("controls.new")}
+              <FitLabel text={t("controls.new")} />
             </button>
             <button class="btn" disabled={!canUndo()} onClick={undo} title={t("controls.undoTitle")}>
-              {t("controls.undo")}
+              <FitLabel text={t("controls.undo")} />
             </button>
             <button
               class="btn redo-btn"
@@ -829,14 +830,14 @@ export default function App() {
               onClick={redo}
               title={t("controls.redoTitle")}
             >
-              {t("controls.redo")}
+              <FitLabel text={t("controls.redo")} />
             </button>
             <button
               class={aiOn() ? "btn ai-on" : "btn"}
               onClick={toggleAi}
               title={t("controls.aiTitle")}
             >
-              {aiOn() ? t("controls.aiStop") : t("controls.aiStart")}
+              <FitLabel text={aiOn() ? t("controls.aiStop") : t("controls.aiStart")} />
             </button>
             <button
               class="btn more-btn"
@@ -844,7 +845,7 @@ export default function App() {
               aria-label={t("controls.moreLabel")}
               title={t("controls.moreLabel")}
             >
-              {t("controls.more")}
+              <FitLabel text={t("controls.more")} />
             </button>
           </div>
 
