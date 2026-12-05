@@ -79,7 +79,6 @@ export default function App() {
   const [past, setPast] = createSignal<Snapshot[]>([]);
   const [future, setFuture] = createSignal<Snapshot[]>([]);
   const [won, setWon] = createSignal(false);
-  const [keepGoing, setKeepGoing] = createSignal(false);
   const [over, setOver] = createSignal(false);
   const [toast, setToast] = createSignal<string | null>(null);
   const [saves, setSaves] = createSignal<SaveSlot[]>([]);
@@ -187,7 +186,6 @@ export default function App() {
     setMoves(0);
     setWon(false);
     setOver(false);
-    setKeepGoing(false);
     playClick();
     persist();
   }
@@ -283,8 +281,7 @@ export default function App() {
       notify("AI 托管结束：没有可走的步骤了");
       return;
     }
-    // 托管中拼出 2048 也不停：自动继续挑战，不让结算弹层挡住看海
-    if (won() && !keepGoing()) setKeepGoing(true);
+    // 拼出 2048 不再弹窗：只响一声 + toast，棋局不断
     setAiDir(e.data.dir);
     setAiDepthReached(e.data.depth);
     applyMove(e.data.dir);
@@ -309,7 +306,6 @@ export default function App() {
         notify("AI 托管结束：没有可走的步骤了");
         return;
       }
-      if (won() && !keepGoing()) setKeepGoing(true);
       setAiDir(pick.dir);
       setAiDepthReached(pick.depth);
       applyMove(pick.dir);
@@ -354,7 +350,6 @@ export default function App() {
     setPast(p.slice(0, -1));
     setFuture((f) => [...f, snapshot()]);
     restore(prev, { keepHistory: true });
-    setKeepGoing((k) => (over() ? k : k));
     playUndo();
     notify(`已回退 1 步（剩余可回退 ${p.length - 1} 步）`);
   }
@@ -728,24 +723,6 @@ export default function App() {
               </For>
             </div>
 
-            <Show when={won() && !keepGoing() && !over()}>
-              <div class="overlay">
-                <div class="overlay-card">
-                  <div class="overlay-seal">你赢了！</div>
-                  <p>
-                    你拼出了 <strong>2048</strong>！
-                  </p>
-                  <div class="overlay-btns">
-                    <button class="btn primary" onClick={() => setKeepGoing(true)}>
-                      继续挑战
-                    </button>
-                    <button class="btn" onClick={() => startFresh(true)}>
-                      新开一局
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </Show>
             <Show when={over()}>
               <div class="overlay">
                 <div class="overlay-card">
@@ -940,7 +917,7 @@ export default function App() {
             <h3 class="help-h">怎么玩</h3>
             <p class="muted">
               滑动棋盘或使用方向键 / WASD 移动方块，相同数字相撞即合并。拼出{" "}
-              <strong>2048</strong> 即为胜利，可继续挑战更高分。
+              <strong>2048</strong> 会响一声庆祝，之后照玩不误，目标就是无止境地刷更高分。
             </p>
             <h3 class="help-h">快捷键</h3>
             <p class="muted">
