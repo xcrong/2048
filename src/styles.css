@@ -1009,3 +1009,320 @@ kbd {
   outline: 2px solid var(--btn);
   outline-offset: 2px;
 }
+
+/* 主题切换行（更多抽屉内，经典/MC 共用，桌面端随 #card-more 隐藏） */
+.theme-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.theme-row .btn {
+  flex: 1;
+  min-height: 44px;
+}
+.theme-row .theme-on {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+/* ============ MC 像素主题：本地子集字体，离线可用 ============ */
+@font-face {
+  font-family: "MC Pixel Latin";
+  src: url("/fonts/mc-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00B7, U+2013-2014, U+2026, U+2190-2193;
+}
+@font-face {
+  font-family: "MC Pixel CN";
+  src: url("/fonts/mc-cjk.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+23F8, U+24D8, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+}
+
+[data-theme="mc"] {
+  --text: #ece5d8;
+  --text-light: #c9c0b2;
+  --bg: #161616;
+  --board: #3a3a3a;
+  --cell: #232323;
+  --btn: #6f6f6f;
+  --btn-hover: #7f7f7f;
+  --box: #b38c52;
+  --radius: 0px;
+}
+
+/* 基岩底：深色棋盘格，纯 CSS 无图片 */
+[data-theme="mc"].page {
+  background-color: #141414;
+  background-image: repeating-conic-gradient(#191919 0% 25%, #131313 0% 50%);
+  background-size: 28px 28px;
+}
+
+/* 像素字只用在标题 / 棋盘数字 / 计分数字 / 终局印章，正文保持系统字体可读 */
+[data-theme="mc"] .title,
+[data-theme="mc"] .tile,
+[data-theme="mc"] .stat-num,
+[data-theme="mc"] .overlay-seal {
+  font-family: "MC Pixel Latin", "MC Pixel CN", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+[data-theme="mc"] .title {
+  color: #f4f4f4;
+  text-shadow: 3px 3px 0 #0a0a0a;
+}
+[data-theme="mc"] .subtitle {
+  color: #cfc6b8;
+}
+
+/* MC 式 3D 按钮：2px 高光 + 阴影，按压下沉（触控高度/布局不动） */
+[data-theme="mc"] .btn,
+[data-theme="mc"] .mini {
+  border-radius: 0;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.45),
+    0 4px 0 rgba(0, 0, 0, 0.35);
+}
+[data-theme="mc"] .btn:active:not(:disabled),
+[data-theme="mc"] .mini:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.2),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.45),
+    0 2px 0 rgba(0, 0, 0, 0.35);
+}
+[data-theme="mc"] .btn.ghost {
+  background: #3d3d3d;
+  color: #f0f0f0;
+}
+[data-theme="mc"] .btn.primary {
+  background: #4c8a24;
+}
+[data-theme="mc"] .btn.primary:hover:not(:disabled) {
+  background: #5a9c2e;
+}
+[data-theme="mc"] .btn.ai-on {
+  background: #4c8a24;
+}
+[data-theme="mc"] .btn.ai-on:hover {
+  background: #5a9c2e;
+}
+[data-theme="mc"] .mini.danger {
+  background: #96281f;
+}
+[data-theme="mc"] .theme-row .theme-on {
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.45),
+    inset 0 0 0 2px #ffd83d;
+}
+
+/* 木牌计分：橡木纹 + 深色字 */
+[data-theme="mc"] .stat {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 12px),
+    linear-gradient(#c49a5f, #a37c44);
+  color: #2a1c08;
+  border-radius: 0;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.3),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.35),
+    0 3px 0 rgba(0, 0, 0, 0.4);
+}
+[data-theme="mc"] .stat-label,
+[data-theme="mc"] .stat-max {
+  color: #2a1c08;
+}
+[data-theme="mc"] .stat-num {
+  font-size: 15px;
+}
+[data-theme="mc"] .history-bar {
+  background: #101010;
+  border-radius: 0;
+  outline: 2px solid #000;
+}
+[data-theme="mc"] .history-fill {
+  background: #5da130;
+}
+[data-theme="mc"] .history-text {
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* 棋盘：石头框 + 深色格，布局尺寸不动 */
+[data-theme="mc"] .board {
+  outline: 3px solid #0c0c0c;
+  outline-offset: -3px;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.45);
+}
+[data-theme="mc"] .cell {
+  border-radius: 0;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* 方块：按数字映射 MC 方块色，像素内阴影做体素感 */
+[data-theme="mc"] .tile {
+  border-radius: 0;
+  line-height: 1;
+  font-size: 30px;
+  /* 超阶方块（4096+ 无专属类）落到下界合金底色 */
+  background: #241a26;
+  color: #fff;
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.28),
+    inset -3px -3px 0 rgba(0, 0, 0, 0.38);
+}
+[data-theme="mc"] .tile[data-len="3"] {
+  font-size: 24px;
+}
+[data-theme="mc"] .tile[data-len="4"] {
+  font-size: 19px;
+}
+[data-theme="mc"] .tile[data-len="5"] {
+  font-size: 14px;
+}
+/* 2 泥土 / 4 橡木 / 8 石头 / 16 煤矿 */
+[data-theme="mc"] .v2 {
+  background: #79553a;
+  color: #fff;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+[data-theme="mc"] .v4 {
+  background: #b08a4f;
+  color: #2e2008;
+}
+[data-theme="mc"] .v8 {
+  background: #707070;
+  color: #fff;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+[data-theme="mc"] .v16 {
+  background: #1a1d24;
+  color: #fff;
+  text-shadow: 2px 2px 0 #000;
+}
+/* 32 铁 / 64 金 / 128 红石 / 256 青金 */
+[data-theme="mc"] .v32 {
+  background: #d6d6d6;
+  color: #333;
+}
+[data-theme="mc"] .v64 {
+  background: #ffcf3d;
+  color: #4a3200;
+}
+[data-theme="mc"] .v128 {
+  background: #c62828;
+  color: #fff;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+[data-theme="mc"] .v256 {
+  background: #2b4bd8;
+  color: #fff;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+/* 512 钻石 / 1024 绿宝石 / 2048 下界合金（超阶沿用默认） */
+[data-theme="mc"] .v512 {
+  background: #54e0e0;
+  color: #04403f;
+}
+[data-theme="mc"] .v1024 {
+  background: #35c759;
+  color: #062d0e;
+}
+[data-theme="mc"] .v2048 {
+  background: #33252f;
+  color: #fff;
+  text-shadow:
+    2px 2px 0 #000,
+    0 0 10px rgba(255, 200, 60, 0.9);
+}
+
+/* 终局遮罩与通知：深色半透明，不挤布局 */
+[data-theme="mc"] .overlay {
+  background: rgba(12, 10, 8, 0.8);
+}
+[data-theme="mc"] .overlay-card p {
+  color: #ece5d8;
+}
+[data-theme="mc"] .toast {
+  background: #202020;
+  color: #f2ede2;
+  border-radius: 0;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.15),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.5),
+    0 6px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* 功能区深色化（只换色，高度/滚动不动） */
+[data-theme="mc"] .card {
+  border-top-color: #3a3a3a;
+}
+[data-theme="mc"] .count {
+  background: #333;
+  color: #ffd83d;
+}
+[data-theme="mc"] .empty {
+  border-color: #5a5a5a;
+}
+[data-theme="mc"] .save-item,
+[data-theme="mc"] .hist-item {
+  background: #262626;
+  color: #ece5d8;
+  border-radius: 0;
+}
+[data-theme="mc"] .hist-item:hover {
+  border-color: #6abe30;
+}
+[data-theme="mc"] .history-list {
+  background: #191919;
+  border-color: #000;
+  border-radius: 0;
+}
+[data-theme="mc"] .input {
+  background: #141414;
+  border-color: #5a5a5a;
+  color: #ece5d8;
+  border-radius: 0;
+}
+[data-theme="mc"] .input:focus {
+  border-color: #6abe30;
+}
+[data-theme="mc"] kbd {
+  background: #1c1c1c;
+  border-color: #555;
+  color: #ece5d8;
+  border-radius: 0;
+}
+[data-theme="mc"] .hint,
+[data-theme="mc"] .foot {
+  color: #b0a897;
+}
+[data-theme="mc"] .foot {
+  border-top-color: #3a3a3a;
+}
+[data-theme="mc"] .side-col {
+  border-top-color: #000;
+}
+
+/* MC 下小屏：像素字更宽，数字再收一档，其余尺寸不动 */
+@media (max-width: 520px) {
+  [data-theme="mc"] .tile {
+    font-size: 22px;
+  }
+  [data-theme="mc"] .tile[data-len="3"] {
+    font-size: 18px;
+  }
+  [data-theme="mc"] .tile[data-len="4"] {
+    font-size: 14px;
+  }
+  [data-theme="mc"] .tile[data-len="5"] {
+    font-size: 11px;
+  }
+  [data-theme="mc"] .stat-num {
+    font-size: 13px;
+  }
+}

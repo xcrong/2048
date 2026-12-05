@@ -39,6 +39,7 @@ import {
   playWin,
   setMuted,
 } from "./game/sound";
+import { loadTheme, saveTheme, type Theme } from "./game/theme";
 import { chooseMove } from "./game/ai";
 import { NotifyStack, createNotifier } from "./components/Notify";
 import type { AiRequest, AiResponse } from "./game/ai.worker";
@@ -92,6 +93,15 @@ export default function App() {
   const [sheet, setSheet] = createSignal<SheetKind | null>(null);
   const [aiOn, setAiOn] = createSignal(false);
   const [aiDepth, setAiDepth] = createSignal(AI_DEPTH_DEFAULT);
+  /** 主题：classic 米色原版 / mc 像素方块风，顶栏与更多抽屉共用切换，持久到 localStorage */
+  const [theme, setThemeState] = createSignal<Theme>("classic");
+  function setTheme(t: Theme) {
+    if (t === theme()) return;
+    setThemeState(t);
+    saveTheme(t);
+    playClick();
+    notify(t === "mc" ? "已切换到 MC 主题" : "已切换到经典主题", "success");
+  }
 
   /** 打开某张卡片：桌面端在侧栏内滚动，移动端打开该卡片的独立弹窗 */
   function gotoCard(kind: SheetKind, id: string) {
@@ -510,6 +520,7 @@ export default function App() {
     setBest(loadBest());
     setAiDepth(loadAiDepth());
     setSaves(loadSaves());
+    setThemeState(loadTheme());
     // 棋盘尺寸跟随剩余空间：弹窗徽标显隐、旋转、浏览器 chrome 伸缩都会触发
     const ro = new ResizeObserver(fitBoard);
     if (wrapRef) ro.observe(wrapRef);
@@ -567,7 +578,7 @@ export default function App() {
   const historyPct = () => Math.min(100, Math.round((past().length / MAX_HISTORY) * 100));
 
   return (
-    <div class="page">
+    <div class="page" data-theme={theme()}>
       <header class="topbar">
         <div class="top-title">
           <h1 class="title">从容 2048</h1>
@@ -596,6 +607,18 @@ export default function App() {
               ⬇ 安装应用
             </button>
           </Show>
+          <button
+            class="btn ghost sm icon-btn"
+            aria-label={theme() === "mc" ? "切换到经典主题" : "切换到 MC 主题"}
+            title={theme() === "mc" ? "切换到经典主题" : "切换到 MC 主题"}
+            aria-pressed={theme() === "mc"}
+            onClick={() => setTheme(theme() === "mc" ? "classic" : "mc")}
+          >
+            <span class="top-ico" aria-hidden="true">
+              {theme() === "mc" ? "🌾" : "⛏"}
+            </span>
+            <span class="top-btn-text">{theme() === "mc" ? "经典" : "MC"}</span>
+          </button>
           <button
             class="btn ghost sm icon-btn"
             aria-label="玩法说明"
@@ -901,6 +924,22 @@ export default function App() {
               <h2>更多功能</h2>
             </div>
             <div class="more-list">
+              <div class="theme-row" role="group" aria-label="主题切换">
+                <button
+                  class={theme() === "classic" ? "btn sm theme-on" : "btn sm ghost"}
+                  aria-pressed={theme() === "classic"}
+                  onClick={() => setTheme("classic")}
+                >
+                  🌾 经典
+                </button>
+                <button
+                  class={theme() === "mc" ? "btn sm theme-on" : "btn sm ghost"}
+                  aria-pressed={theme() === "mc"}
+                  onClick={() => setTheme("mc")}
+                >
+                  ⛏ MC
+                </button>
+              </div>
               <button
                 class="btn"
                 disabled={!canRedo()}
