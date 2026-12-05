@@ -40,6 +40,7 @@ import {
   setMuted,
 } from "./game/sound";
 import { chooseMove } from "./game/ai";
+import type { AiRequest, AiResponse } from "./game/ai.worker";
 
 const DIRS: Record<string, Direction> = {
   ArrowUp: "up",
@@ -223,27 +224,87 @@ export default function App() {
     persist();
   }
 
-  // ---- AI 托管（看海模式） ----
-  function aiStep() {
+  // ---- AI 托管（看海模式）：计算在 Web Worker 里，主线程只管收结果走棋 ----
+  let aiWorker: Worker | null = null;
+  let aiJobId = 0;
+  let aiPending: { jobId: number; fingerprint: string } | null = null;
+
+  function getAiWorker(): Worker | null {
+    if (aiWorker) return aiWorker;
+    try {
+      const w = new Worker(new URL("./game/ai.worker.ts", import.meta.url), {
+        type: "module",
+      });
+      w.onmessage = onAiMessage;
+      w.onerror = () => {
+        // Worker 异常则丢弃，后续降级为同线程计算
+        try {
+          w.terminate();
+        } catch {
+          /* ignore */
+        }
+        if (aiWorker === w) aiWorker = null;
+      };
+      aiWorker = w;
+    } catch {
+      aiWorker = null;
+    }
+    return aiWorker;
+  }
+
+  function onAiMessage(e: MessageEvent<AiResponse>) {
+    const pending = aiPending;
+    aiPending = null;
+    if (!pending || e.data.jobId !== pending.jobId) return;
+    if (!aiOn()) return;
+    // 思考期间棋盘变了（手动走棋 / 撤销 / 新开局），丢弃过期结果等下一拍
+    if (JSON.stringify(valuesFromTiles(tiles(), SIZE)) !== pending.fingerprint) return;
     if (over()) {
-      if (aiOn()) {
-        setAiOn(false);
-        notify("AI 托管结束：棋局已终局");
-      }
+      setAiOn(false);
+      notify("AI 托管结束：棋局已终局");
       return;
     }
-    // 托管中拼出 2048 也不停：自动继续挑战，不让结算弹层挡住看海
-    if (won() && !keepGoing()) setKeepGoing(true);
-    const values = valuesFromTiles(tiles(), SIZE);
-    const pick = chooseMove(values, { timeBudgetMs: 250, maxDepth: aiDepth() });
-    if (!pick) {
+    if (!e.data.dir) {
       setAiOn(false);
       notify("AI 托管结束：没有可走的步骤了");
       return;
     }
-    setAiDir(pick.dir);
-    setAiDepthReached(pick.depth);
-    applyMove(pick.dir);
+    // 托管中拼出 2048 也不停：自动继续挑战，不让结算弹层挡住看海
+    if (won() && !keepGoing()) setKeepGoing(true);
+    setAiDir(e.data.dir);
+    setAiDepthReached(e.data.depth);
+    applyMove(e.data.dir);
+  }
+
+  function aiStep() {
+    if (!aiOn()) return;
+    if (over()) {
+      setAiOn(false);
+      notify("AI 托管结束：棋局已终局");
+      return;
+    }
+    if (aiPending) return; // 上一步还没算完，跳过这一拍，避免请求堆积
+    const values = valuesFromTiles(tiles(), SIZE);
+    const maxDepth = aiDepth();
+    const w = getAiWorker();
+    if (!w) {
+      // 降级：不支持 Worker 的环境用同线程计算
+      const pick = chooseMove(values, { timeBudgetMs: 250, maxDepth });
+      if (!pick) {
+        setAiOn(false);
+        notify("AI 托管结束：没有可走的步骤了");
+        return;
+      }
+      if (won() && !keepGoing()) setKeepGoing(true);
+      setAiDir(pick.dir);
+      setAiDepthReached(pick.depth);
+      applyMove(pick.dir);
+      return;
+    }
+    const jobId = ++aiJobId;
+    aiPending = { jobId, fingerprint: JSON.stringify(values) };
+    const req: AiRequest = { jobId, values, maxDepth, timeBudgetMs: 250 };
+    w.postMessage(req);
   }
 
   /** 高级设置：调整 AI 搜索层数（1–8，默认 5），即时生效并持久保存 */

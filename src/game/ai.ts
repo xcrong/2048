@@ -94,45 +94,98 @@ export function evaluateGrid(values: Grid): number {
 interface SearchState {
   deadline: number;
   timedOut: boolean;
+  /** 置换表：同一次思考内同局面同深度直接复用（只存无剪枝的精确值） */
+  tt: Map<string, number>;
+  nodes: number;
 }
 
-function chanceScore(values: Grid, depth: number, st: SearchState): number {
+function fingerprint(values: Grid): string {
+  let s = "";
+  for (let r = 0; r < values.length; r++) s += values[r].join(",") + ";";
+  return s;
+}
+
+/** 超时检查：每 64 个节点看一次表，摊薄 Date.now 开销 */
+function alive(st: SearchState): boolean {
+  if ((st.nodes++ & 63) !== 0) return true;
   if (Date.now() > st.deadline) {
     st.timedOut = true;
-    return 0;
+    return false;
   }
+  return true;
+}
+
+function chanceScore(
+  values: Grid,
+  depth: number,
+  alpha: number,
+  beta: number,
+  st: SearchState
+): number {
+  if (!alive(st)) return 0;
   let cells = emptyCells(values);
   if (cells.length === 0 || depth <= 0) return evaluateGrid(values);
   // 高层数时分支爆炸：空位多则随机采样一部分，保证预算内有结果
   if (cells.length > 6) {
     cells = [...cells].sort(() => Math.random() - 0.5).slice(0, 6);
   }
-  // 全枚举空位 × {2: 0.9, 4: 0.1} 的期望值
+  const key = `c${depth}:${fingerprint(values)}`;
+  const hit = st.tt.get(key);
+  if (hit !== undefined) return hit;
+  // 空位 × {2: 0.9, 4: 0.1} 的期望值
   let total = 0;
   for (const [r, c] of cells) {
     values[r][c] = 2;
-    const s2 = playerScore(values, depth - 1, st);
+    const s2 = playerScore(values, depth - 1, alpha, beta, st);
+    if (st.timedOut) {
+      values[r][c] = 0;
+      return 0;
+    }
     values[r][c] = 4;
-    const s4 = playerScore(values, depth - 1, st);
+    const s4 = playerScore(values, depth - 1, alpha, beta, st);
     values[r][c] = 0;
-    total += s2 * 0.9 + s4 * 0.1;
     if (st.timedOut) return 0;
+    total += s2 * 0.9 + s4 * 0.1;
   }
-  return total / cells.length;
+  const v = total / cells.length;
+  st.tt.set(key, v);
+  return v;
 }
 
-function playerScore(values: Grid, depth: number, st: SearchState): number {
-  let best = -Infinity;
-  let moved = false;
+function playerScore(
+  values: Grid,
+  depth: number,
+  alpha: number,
+  beta: number,
+  st: SearchState
+): number {
+  if (!alive(st)) return 0;
+  const key = `p${depth}:${fingerprint(values)}`;
+  const hit = st.tt.get(key);
+  if (hit !== undefined) return hit;
+  // 先算静态分排序，好方向先搜，剪枝效率更高
+  const cand: Array<{ next: Grid; stat: number }> = [];
   for (const dir of AI_DIRS) {
-    const { next, moved: ok } = moveValues(values, dir);
-    if (!ok) continue;
-    moved = true;
-    const s = chanceScore(next, depth, st);
+    const { next, moved } = moveValues(values, dir);
+    if (moved) cand.push({ next, stat: evaluateGrid(next) });
+  }
+  if (!cand.length) return evaluateGrid(values);
+  cand.sort((a, b) => b.stat - a.stat);
+  let best = -Infinity;
+  let pruned = false;
+  for (const { next } of cand) {
+    const s = chanceScore(next, depth, alpha, beta, st);
     if (st.timedOut) return 0;
     if (s > best) best = s;
+    if (best >= beta) {
+      pruned = true;
+      break; // β 剪枝
+    }
+    if (best > alpha) alpha = best;
   }
-  return moved ? best : evaluateGrid(values);
+  // 发生剪枝的值是界而非精确值，不进置换表
+  if (!pruned) st.tt.set(key, best);
+  return best;
 }
 
 export interface AIMove {
@@ -175,17 +228,22 @@ export function chooseMove(values: Grid, opts?: ChooseOptions): AIMove | null {
   let depthReached = 0;
 
   // 迭代加深：从浅到深逐层搜，超时则沿用上一层的完整结果
+  // 置换表在各层之间共享，深层搜索可复用浅层已算过的局面
+  const tt = new Map<string, number>();
   for (let depth = startDepth; depth <= maxDepth; depth++) {
-    const st: SearchState = { deadline, timedOut: false };
+    const st: SearchState = { deadline, timedOut: false, tt, nodes: 0 };
     const layer = {} as Record<Direction, number>;
+    let alpha = -Infinity;
     for (const dir of order) {
       if (scores[dir] === -Infinity) {
         layer[dir] = -Infinity;
         continue;
       }
       const { next } = moveValues(values, dir);
-      layer[dir] = chanceScore(next, depth, st);
+      const s = chanceScore(next, depth, alpha, Infinity, st);
       if (st.timedOut) break;
+      layer[dir] = s;
+      if (s > alpha) alpha = s;
     }
     if (st.timedOut) break;
     Object.assign(scores, layer);
