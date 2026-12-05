@@ -1,5 +1,6 @@
 {
-  "app.title": "2048 Спокойный",
+  "app.titleLead": "Спокойный",
+  "app.titleNum": "2048",
   "app.subtitle": "Соединяй числа и собери 2048!",
   "lang.name": "Русский",
   "top.sound": "Звук",

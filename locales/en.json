@@ -1,5 +1,6 @@
 {
-  "app.title": "Serene 2048",
+  "app.titleLead": "Serene",
+  "app.titleNum": "2048",
   "app.subtitle": "Merge tiles, reach 2048!",
   "lang.name": "English",
 

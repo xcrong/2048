@@ -1,5 +1,6 @@
 {
-  "app.title": "2048 Serein",
+  "app.titleLead": "Serein",
+  "app.titleNum": "2048",
   "app.subtitle": "Fusionnez les tuiles, atteignez 2048 !",
   "lang.name": "Français",
   "top.sound": "Son",

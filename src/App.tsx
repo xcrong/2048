@@ -555,7 +555,7 @@ export default function App() {
   // 标题跟随语言
   createEffect(() => {
     try {
-      document.title = t("app.title");
+      document.title = `${t("app.titleLead")} ${t("app.titleNum")}`;
     } catch {
       /* 忽略 */
     }
@@ -603,7 +603,7 @@ export default function App() {
     <div class="page">
       <header class="topbar">
         <div class="top-title">
-          <h1 class="title">{t("app.title")}</h1>
+          <h1 class="title"><span class="title-brand">{t("app.titleLead")}</span> <span class="title-num">{t("app.titleNum")}</span></h1>
           <p class="subtitle">{t("app.subtitle")}</p>
         </div>
         <div class="top-actions">

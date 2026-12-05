@@ -66,7 +66,7 @@ function applyHtmlLang(l: Lang) {
   try {
     document.documentElement.lang = l;
     document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
-    document.title = t("app.title");
+    document.title = `${t("app.titleLead")} ${t("app.titleNum")}`;
   } catch {
     /* 忽略 */
   }

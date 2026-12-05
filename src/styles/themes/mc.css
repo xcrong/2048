@@ -1,16 +1,17 @@
 /* MC 像素主题：两部分 —— ① 变量赋值 ② 像素签名（字体/体素阴影/纹理）。
    组件颜色不得在此直接覆盖，一律走变量。 */
+/* 拉丁分包：ASCII 基底 + Latin-1/扩展 A/B（法语 é/è/ç、西语 ñ/¿/¡，PressStart2P 含 latin-ext，
+   子集脚本扫描 locales 自动收录，重新构建即生效）+ 西里尔预留（源字体暂无，按字形回退系统字体） */
 @font-face {
   font-family: "MC Pixel Latin";
   src: url("/fonts/mc-latin.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  /* 度量归一：与 CN 取同一组中值，消除混排基线差（Latin 自然 100%/0%，见下方依据） */
-  ascent-override: 90%;
-  descent-override: 10%;
-  line-gap-override: 0;
-  unicode-range: U+0020-007E, U+00B7, U+2013-2014, U+2026, U+2190-2193;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0100-024F,
+    U+00B7, U+2013-2014, U+2026, U+2190-2193,
+    U+0400-04FF;
 }
 @font-face {
   font-family: "MC Pixel CN";
@@ -18,10 +19,6 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  /* 度量归一：与 Latin 同一值（CN 自然 83.3%/16.7%，中值取 90%/10%） */
-  ascent-override: 90%;
-  descent-override: 10%;
-  line-gap-override: 0;
   unicode-range: U+23F8, U+24D8, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
 }
 
@@ -129,12 +126,31 @@
 [data-theme="mc"] .overlay-seal {
   /* 像素字只用在标题/棋盘数字/计分数字/终局印章，正文保持系统字体可读 */
   font-family: var(--font-display);
-  /* 1 → 1.2：像素混排需呼吸空间，防中文下沿被裁并缓和基线差；字号/nowrap 不动 */
-  line-height: 1.2;
+  line-height: 1;
 }
 [data-theme="mc"] .title {
   color: #f4f4f4;
   text-shadow: var(--title-shadow);
+}
+/* —— 标题双 span 解耦：品牌与数字各走各的栈/字号/基线，同行不再混排两种像素字 —— */
+[data-theme="mc"] .title-num {
+  /* 数字恒用拉丁像素字；去合成粗体，保像素 crisp（h1 的 bold 不再透下来） */
+  font-family: "MC Pixel Latin", monospace;
+  font-weight: 400;
+  vertical-align: baseline;
+}
+[data-theme="mc"] .title-brand {
+  /* 拉丁品牌（en/es/fr/ru）沿用像素栈，随 h1 继承字号/粗体，与改前一致 */
+  vertical-align: baseline;
+}
+/* 中文品牌改走系统粗黑＋保留像素硬阴影：Fusion Pixel 12px 网格字形顶线比
+   Press Start 2P 低约 25% em（实测：CN yMax 75% vs Latin 100%），行盒度量搬不动
+   字形，只能换栈解耦；字号 +9%、上提 0.06em 对齐数字视觉顶线 */
+[data-theme="mc"][lang="zh-Hans"] .title-brand {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-weight: 700;
+  font-size: 1.09em;
+  vertical-align: 0.06em;
 }
 [data-theme="mc"] .subtitle {
   color: #cfc6b8;
