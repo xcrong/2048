@@ -3,3 +3,5 @@ dist/
 *.local
 .DS_Store
 /tmp/
+# 字体子集是构建产物，由 scripts/subset-fonts.mjs 按 locales 自动生成，不进仓
+public/fonts/*.woff2
