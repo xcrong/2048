@@ -684,6 +684,18 @@ kbd {
     z-index: 30;
     background: rgba(119, 110, 101, 0.35);
   }
+  /* 独立弹窗：一次只显示当前卡片 */
+  .side-col .card {
+    display: none;
+  }
+  .side-col.show-saves #card-saves,
+  .side-col.show-history #card-history,
+  .side-col.show-ai #card-ai,
+  .side-col.show-help #card-help {
+    display: block;
+    border-top: 0;
+    padding-top: 0;
+  }
 }
 
 /* 小屏微调 */

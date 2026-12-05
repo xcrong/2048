@@ -85,19 +85,24 @@ export default function App() {
   const [saveName, setSaveName] = createSignal("");
   const [installEvt, setInstallEvt] = createSignal<any>(null);
   const [mutedUi, setMutedUi] = createSignal(false);
-  const [sheetOpen, setSheetOpen] = createSignal(false);
+  /** 移动端底部抽屉：存档 / 历史 / AI 设置 / 帮助各用独立弹窗，不共用 */
+  type SheetKind = "saves" | "history" | "ai" | "help";
+  const SHEET_TITLES: Record<SheetKind, string> = {
+    saves: "手动存档",
+    history: "回退历史",
+    ai: "AI 设置",
+    help: "玩法说明",
+  };
+  const [sheet, setSheet] = createSignal<SheetKind | null>(null);
   const [aiOn, setAiOn] = createSignal(false);
   const [aiDir, setAiDir] = createSignal<Direction | null>(null);
   const [aiDepth, setAiDepth] = createSignal(AI_DEPTH_DEFAULT);
   const [aiDepthReached, setAiDepthReached] = createSignal(0);
 
-  /** 定位到某张卡片：桌面端在侧栏内滚动，移动端打开底部抽屉 */
-  function gotoCard(id: string) {
+  /** 打开某张卡片：桌面端在侧栏内滚动，移动端打开该卡片的独立弹窗 */
+  function gotoCard(kind: SheetKind, id: string) {
     if (window.matchMedia("(max-width: 899px)").matches) {
-      setSheetOpen(true);
-      requestAnimationFrame(() => {
-        document.getElementById(id)?.scrollIntoView({ block: "start" });
-      });
+      setSheet(kind);
     } else {
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -307,7 +312,7 @@ export default function App() {
     setPast(timeline.slice(0, index));
     setFuture(forward);
     restore(target, { keepHistory: true });
-    setSheetOpen(false);
+    setSheet(null);
     playUndo();
     notify(`已回到第 ${target.moveCount} 步（之后 ${forward.length} 步可重做）`);
   }
@@ -331,7 +336,7 @@ export default function App() {
     pushPast();
     setFuture([]);
     restore(slot.snapshot, { keepHistory: true });
-    setSheetOpen(false);
+    setSheet(null);
     playClick();
     notify(`已载入「${slot.name}」`);
   }
@@ -395,6 +400,8 @@ export default function App() {
       redo();
     } else if (e.key === "g" || e.key === "G") {
       toggleAi();
+    } else if (e.key === "Escape") {
+      setSheet(null);
     } else if (e.key === "n" || e.key === "N") {
       startFresh(true);
     }
@@ -516,7 +523,7 @@ export default function App() {
               ⬇ 安装应用
             </button>
           </Show>
-          <button class="btn ghost sm" onClick={() => gotoCard("card-help")}>
+          <button class="btn ghost sm" onClick={() => gotoCard("help", "card-help")}>
             玩法说明
           </button>
         </div>
@@ -593,16 +600,16 @@ export default function App() {
           </Show>
 
           <div class="mobile-tabs" role="navigation" aria-label="更多功能">
-            <button class="btn sm" onClick={() => gotoCard("card-saves")}>
+            <button class="btn sm" onClick={() => gotoCard("saves", "card-saves")}>
               存档
             </button>
-            <button class="btn sm" onClick={() => gotoCard("card-history")}>
+            <button class="btn sm" onClick={() => gotoCard("history", "card-history")}>
               历史
             </button>
-            <button class="btn sm" onClick={() => gotoCard("card-ai")}>
+            <button class="btn sm" onClick={() => gotoCard("ai", "card-ai")}>
               AI 设置
             </button>
-            <button class="btn ghost sm" onClick={() => gotoCard("card-help")}>
+            <button class="btn ghost sm" onClick={() => gotoCard("help", "card-help")}>
               帮助
             </button>
           </div>
@@ -674,11 +681,11 @@ export default function App() {
           <p class="hint">方向键 / WASD 或滑动棋盘移动 · Z 撤销 · Y 重做 · G 托管</p>
         </section>
 
-        {/* 右：存档区（桌面端侧栏 / 移动端底部抽屉） */}
-        <aside class="side-col" classList={{ open: sheetOpen() }}>
+        {/* 右：功能区（桌面端侧栏 / 移动端独立弹窗） */}
+        <aside class={sheet() ? `side-col open show-${sheet()}` : "side-col"}>
           <div class="sheet-bar">
-            <strong>存档 · 历史 · 帮助</strong>
-            <button class="mini" onClick={() => setSheetOpen(false)}>
+            <strong>{sheet() ? SHEET_TITLES[sheet()!] : ""}</strong>
+            <button class="mini" onClick={() => setSheet(null)}>
               关闭
             </button>
           </div>
@@ -866,8 +873,8 @@ export default function App() {
         </aside>
       </main>
 
-      <Show when={sheetOpen()}>
-        <div class="sheet-backdrop" onClick={() => setSheetOpen(false)} />
+      <Show when={sheet() !== null}>
+        <div class="sheet-backdrop" onClick={() => setSheet(null)} />
       </Show>
 
       <footer class="foot">
