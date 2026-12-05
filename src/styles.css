@@ -2,7 +2,8 @@
 :root {
   --bg: #faf8ef;
   --text: #776e65;
-  --text-light: #9b8f83;
+  /* 加深小字对比：原 #9b8f83 在米色底上约 3:1，未达 AA，改深至约 5:1 */
+  --text-light: #6e6259;
   --board: #bbada0;
   --cell: rgba(238, 228, 218, 0.35);
   --btn: #8f7a66;
@@ -36,7 +37,10 @@ body {
 .page {
   max-width: 560px;
   margin: 0 auto;
-  padding: 16px 16px 12px;
+  /* 左右+底部补齐安全区（桌面 env 为 0，保持原数值），顶部不加避免顶栏下沉 */
+  padding: 16px calc(16px + env(safe-area-inset-right, 0px)) calc(
+      12px + env(safe-area-inset-bottom, 0px)
+    ) calc(16px + env(safe-area-inset-left, 0px));
   height: 100vh;
   height: 100dvh;
   display: flex;
@@ -72,7 +76,7 @@ body {
   padding-top: 8px;
 }
 
-/* 按钮 */
+/* 按钮：统一用 inline-flex 垂直居中，min-height 保证触控高度 */
 .btn {
   appearance: none;
   border: 0;
@@ -85,17 +89,24 @@ body {
   padding: 10px 18px;
   cursor: pointer;
   text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  line-height: 1.3;
 }
 .btn:hover:not(:disabled) {
   background: var(--btn-hover);
 }
 .btn:disabled {
-  opacity: 0.45;
+  /* 原 opacity .45 在棕底白字下对比过低，提到 .65 仍可辨 disabled，hover 已禁 */
+  opacity: 0.65;
   cursor: not-allowed;
 }
 .btn.ghost {
   background: #cdc1b4;
-  color: #776e65;
+  /* 加深：原 #776e65 在 #cdc1b4 上约 3:1，提到深棕灰改善小字可读 */
+  color: #5c554d;
 }
 .btn.sm {
   padding: 8px 12px;
@@ -169,7 +180,9 @@ kbd {
 }
 .count {
   font-size: 12px;
-  color: var(--text-light);
+  font-weight: 600;
+  /* 加深：原 text-light 在 #eee4da 上对比不足，改深棕仍与米色体系一致 */
+  color: #60544a;
   background: #eee4da;
   padding: 3px 10px;
   border-radius: 3px;
@@ -207,9 +220,11 @@ kbd {
 }
 .stat-label {
   display: block;
-  font-size: 11px;
+  /* 11px->12px 并提亮加粗：棕底上的浅字过小过淡，尽量接近 AA，大字体系不变 */
+  font-size: 12px;
+  font-weight: 600;
   text-transform: uppercase;
-  color: #eee4da;
+  color: #fff;
 }
 .stat-num {
   font-size: 20px;
@@ -217,9 +232,9 @@ kbd {
   line-height: 1.2;
 }
 .stat-max {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: normal;
-  color: #eee4da;
+  color: #fff;
 }
 
 .history-bar {
@@ -240,8 +255,10 @@ kbd {
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 12px;
-  color: var(--text);
+  /* 12px->12.5px 并加深加粗：原 #776e65 在 #eee4da 上对比不足 */
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4e4740;
 }
 
 .controls {
@@ -252,6 +269,8 @@ kbd {
 .controls .btn {
   flex: 1;
   white-space: nowrap;
+  /* 首屏主按钮触控高度：原约 37px，提到 42px 达标，用 min-height 不压成 1 行 */
+  min-height: 42px;
 }
 .btn.ai-on {
   background: #6aa84f;
@@ -405,6 +424,10 @@ kbd {
   justify-content: center;
   flex-wrap: wrap;
 }
+/* 终局按钮悬浮于棋盘上，不占页面高度预算，直接按 40px 线 */
+.overlay-btns .btn {
+  min-height: 40px;
+}
 
 .hint {
   text-align: center;
@@ -420,6 +443,11 @@ kbd {
   grid-template-columns: 1fr auto;
   gap: 8px;
   margin-bottom: 10px;
+}
+/* 抽屉内输入与保存按钮同高对齐，按 40px 线（抽屉可滚，不挤棋盘） */
+.save-new .input,
+.save-new .btn {
+  min-height: 40px;
 }
 .input {
   font: inherit;
@@ -467,6 +495,7 @@ kbd {
 .save-sub {
   font-size: 12px;
   color: var(--text-light);
+  line-height: 1.5;
 }
 .save-btns {
   display: flex;
@@ -481,7 +510,13 @@ kbd {
   background: var(--btn);
   border: 0;
   border-radius: 3px;
-  padding: 6px 10px;
+  /* 原 6px 10px 约 26px 高，提到 36px 达标，用 padding 而非固定 height */
+  padding: 8px 12px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.3;
   cursor: pointer;
 }
 .mini.danger {
@@ -521,12 +556,15 @@ kbd {
   justify-content: space-between;
   gap: 8px;
   font: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text);
   background: #f3eee3;
   border: 1px solid transparent;
   border-radius: 3px;
-  padding: 7px 10px;
+  /* 原 7px 上下约 32px，提到 36px 触控线，抽屉内滚动不受影响 */
+  padding: 9px 10px;
+  min-height: 36px;
+  align-items: center;
   cursor: pointer;
   text-align: left;
 }
@@ -553,7 +591,8 @@ kbd {
 .toast-stack {
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + 12px);
-  right: 12px;
+  /* 右侧补齐安全区，避免刘海/圆角遮挡；悬浮 transient，不挤棋盘布局 */
+  right: calc(12px + env(safe-area-inset-right, 0px));
   z-index: 60;
   display: flex;
   flex-direction: column;
@@ -611,17 +650,30 @@ kbd {
   .controls {
     flex: none;
   }
+  .stats {
+    margin-bottom: 6px;
+  }
+  .history-bar {
+    margin-bottom: 6px;
+  }
   .controls {
-    margin-bottom: 8px;
+    /* 2 行布局不变，margin 收 2px 抵消按钮加高，保住棋盘高度 */
+    margin-bottom: 6px;
   }
   .mobile-tabs {
     display: flex;
     gap: 8px;
     flex: none;
-    margin-bottom: 8px;
+    /* 保持一行 4 个，margin 收 2px 抵消加高 */
+    margin-bottom: 6px;
   }
   .mobile-tabs .btn {
     flex: 1;
+    /* 原约 32px，提到 40px 达标；横向 padding 收窄保证一行不换行 */
+    min-height: 40px;
+    padding: 8px 6px;
+    font-size: 13px;
+    white-space: nowrap;
   }
   .board {
     width: 100%;
@@ -695,42 +747,51 @@ kbd {
   }
 }
 
-/* 小屏微调 */
+/* 小屏微调：压缩纵向开销，抵消按钮加高，保住 375x667 首屏同屏 */
 @media (max-width: 520px) {
   .page {
-    padding: 12px 10px 10px;
+    /* 顶部/底部各收 2px，左右补安全区；env 为 0 时即 10/8，与原来 12/10 相比省 4px */
+    padding: 10px calc(10px + env(safe-area-inset-right, 0px)) calc(
+        8px + env(safe-area-inset-bottom, 0px)
+      ) calc(10px + env(safe-area-inset-left, 0px));
   }
   .title {
-    font-size: 34px;
+    font-size: 32px;
   }
   .subtitle {
-    font-size: 12.5px;
+    font-size: 12px;
+    margin-top: 4px;
   }
   .topbar {
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .top-actions {
     padding-top: 0;
     flex-wrap: wrap;
     justify-content: flex-end;
   }
+  .top-actions .btn {
+    /* 次要按钮按 36px 线，不跟主按钮抢高度 */
+    min-height: 36px;
+    padding: 7px 12px;
+  }
   .btn {
     padding: 9px 14px;
   }
   .stats {
     gap: 6px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .stat-num {
     font-size: 17px;
   }
   .stat {
-    padding: 6px 4px 5px;
+    padding: 5px 4px 4px;
   }
   .history-bar {
     height: 24px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .tile {
     font-size: 34px;

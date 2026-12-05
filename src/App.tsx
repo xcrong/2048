@@ -478,6 +478,11 @@ export default function App() {
     e.preventDefault();
     applyMove(dir);
   }
+  function onTouchMove(e: TouchEvent) {
+    // 仅滑动进行中拦截：棋盘已有 touch-action:none，显式 preventDefault 防 iOS 橡皮筋；
+    // 桌面鼠标无 touch 事件，不受影响；passive:false 才能生效
+    if (touchStart) e.preventDefault();
+  }
 
   // ---- PWA 安装 ----
   function onBeforeInstall(e: Event) {
@@ -540,9 +545,11 @@ export default function App() {
     const el = boardRef;
     if (!el) return;
     el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
     el.addEventListener("touchend", onTouchEnd, { passive: false });
     onCleanup(() => {
       el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
       el.removeEventListener("touchend", onTouchEnd);
     });
   });
