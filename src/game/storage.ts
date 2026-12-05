@@ -5,6 +5,7 @@ const K = {
   auto: "mofang2048.auto.v1",
   best: "mofang2048.best.v1",
   saves: "mofang2048.saves.v1",
+  aiDepth: "mofang2048.aiDepth.v1",
 } as const;
 
 export interface SaveSlot {
@@ -72,6 +73,28 @@ export function persistSaves(list: SaveSlot[]) {
 
 export function uid() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/** AI 搜索层数：1–8，默认 5 */
+export const AI_DEPTH_MIN = 1;
+export const AI_DEPTH_MAX = 8;
+export const AI_DEPTH_DEFAULT = 5;
+
+export function loadAiDepth(): number {
+  try {
+    const v = Number(localStorage.getItem(K.aiDepth));
+    if (Number.isInteger(v) && v >= AI_DEPTH_MIN && v <= AI_DEPTH_MAX) return v;
+  } catch {
+    /* 忽略 */
+  }
+  return AI_DEPTH_DEFAULT;
+}
+export function saveAiDepth(v: number) {
+  try {
+    localStorage.setItem(K.aiDepth, String(v));
+  } catch {
+    /* ignore */
+  }
 }
 
 export function formatTime(ts: number) {

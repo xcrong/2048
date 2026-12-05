@@ -11,12 +11,17 @@ import {
   type Tile,
 } from "./game/engine";
 import {
+  AI_DEPTH_DEFAULT,
+  AI_DEPTH_MAX,
+  AI_DEPTH_MIN,
   MAX_HISTORY,
   formatTime,
+  loadAiDepth,
   loadAuto,
   loadBest,
   loadSaves,
   persistSaves,
+  saveAiDepth,
   saveAuto,
   saveBest,
   uid,
@@ -34,6 +39,7 @@ import {
   playWin,
   setMuted,
 } from "./game/sound";
+import { chooseMove } from "./game/ai";
 
 const DIRS: Record<string, Direction> = {
   ArrowUp: "up",
@@ -49,6 +55,16 @@ const DIRS: Record<string, Direction> = {
   d: "right",
   D: "right",
 };
+
+const DIR_ARROW: Record<Direction, string> = {
+  up: "↑",
+  down: "↓",
+  left: "←",
+  right: "→",
+};
+
+/** AI 托管步速：固定每秒 2 步，看海节奏 */
+const AI_STEP_MS = 500;
 
 function maxTile(tiles: Tile[]) {
   return tiles.reduce((m, t) => Math.max(m, t.value), 0);
@@ -70,6 +86,10 @@ export default function App() {
   const [installEvt, setInstallEvt] = createSignal<any>(null);
   const [mutedUi, setMutedUi] = createSignal(false);
   const [sheetOpen, setSheetOpen] = createSignal(false);
+  const [aiOn, setAiOn] = createSignal(false);
+  const [aiDir, setAiDir] = createSignal<Direction | null>(null);
+  const [aiDepth, setAiDepth] = createSignal(AI_DEPTH_DEFAULT);
+  const [aiDepthReached, setAiDepthReached] = createSignal(0);
 
   /** 定位到某张卡片：桌面端在侧栏内滚动，移动端打开底部抽屉 */
   function gotoCard(id: string) {
@@ -152,12 +172,13 @@ export default function App() {
     persist();
   }
 
-  function applyMove(dir: Direction) {
+  function applyMove(dir: Direction, opts?: { quiet?: boolean }) {
     if (over()) return;
+    const quiet = opts?.quiet ?? false;
     const current = tiles();
     const res = moveTiles(current, dir, SIZE);
     if (!res.moved) {
-      playInvalid();
+      if (!quiet) playInvalid();
       return;
     }
     pushPast();
@@ -177,22 +198,71 @@ export default function App() {
 
     const values = valuesFromTiles(withSpawn, SIZE);
     const reached = values.flat().some((v) => v >= 2048);
-    if (res.produced.length > 0) {
-      playMerges(res.produced);
-    } else {
-      playMove();
+    if (!quiet) {
+      if (res.produced.length > 0) {
+        playMerges(res.produced);
+      } else {
+        playMove();
+      }
     }
     if (reached && !won()) {
       setWon(true);
-      playWin();
+      if (!quiet) playWin();
       notify("你拼出了 2048！");
     }
     if (!canMove(values)) {
       setOver(true);
-      playOver();
+      if (!quiet) playOver();
       notify("棋盘已满，对局结束");
     }
     persist();
+  }
+
+  // ---- AI 托管（看海模式） ----
+  function aiStep() {
+    if (over()) {
+      if (aiOn()) {
+        setAiOn(false);
+        notify("AI 托管结束：棋局已终局");
+      }
+      return;
+    }
+    // 托管中拼出 2048 也不停：自动继续挑战，不让结算弹层挡住看海
+    if (won() && !keepGoing()) setKeepGoing(true);
+    const values = valuesFromTiles(tiles(), SIZE);
+    const pick = chooseMove(values, { timeBudgetMs: 250, maxDepth: aiDepth() });
+    if (!pick) {
+      setAiOn(false);
+      notify("AI 托管结束：没有可走的步骤了");
+      return;
+    }
+    setAiDir(pick.dir);
+    setAiDepthReached(pick.depth);
+    applyMove(pick.dir);
+  }
+
+  /** 高级设置：调整 AI 搜索层数（1–8，默认 5），即时生效并持久保存 */
+  function changeAiDepth(v: number) {
+    const d = Math.min(AI_DEPTH_MAX, Math.max(AI_DEPTH_MIN, Math.round(v) || AI_DEPTH_DEFAULT));
+    setAiDepth(d);
+    saveAiDepth(d);
+  }
+
+  function toggleAi() {
+    if (aiOn()) {
+      setAiOn(false);
+      notify("已停止 AI 托管");
+      return;
+    }
+    if (over()) {
+      notify("本局已结束，新开一局后再托管吧");
+      return;
+    }
+    ensureAudio();
+    setAiOn(true);
+    playClick();
+    notify("AI 托管开始（每秒 2 步），按 G 或按钮停止");
+    aiStep();
   }
 
   function undo() {
@@ -323,6 +393,8 @@ export default function App() {
       else undo();
     } else if (e.key === "y" || e.key === "Y") {
       redo();
+    } else if (e.key === "g" || e.key === "G") {
+      toggleAi();
     } else if (e.key === "n" || e.key === "N") {
       startFresh(true);
     }
@@ -371,6 +443,7 @@ export default function App() {
   onMount(() => {
     setMutedUi(isMuted());
     setBest(loadBest());
+    setAiDepth(loadAiDepth());
     setSaves(loadSaves());
     const auto = loadAuto();
     if (auto && Array.isArray(auto.values) && auto.values.length === SIZE) {
@@ -405,6 +478,13 @@ export default function App() {
       el.removeEventListener("touchstart", onTouchStart);
       el.removeEventListener("touchend", onTouchEnd);
     });
+  });
+
+  // AI 托管循环：固定每秒 2 步，开关变化时重建定时器
+  createEffect(() => {
+    if (!aiOn()) return;
+    const timer = window.setInterval(aiStep, AI_STEP_MS);
+    onCleanup(() => window.clearInterval(timer));
   });
 
   const canUndo = () => past().length > 0;
@@ -444,7 +524,7 @@ export default function App() {
 
       <main class="layout">
         {/* 左：棋盘区 */}
-        <section class="board-col">
+        <section class="board-col" classList={{ "ai-live": aiOn() }}>
           <div class="stats">
             <div class="stat">
               <span class="stat-label">分数</span>
@@ -493,7 +573,24 @@ export default function App() {
             >
               ⟳ 重做
             </button>
+            <button
+              class={aiOn() ? "btn ai-on" : "btn"}
+              onClick={toggleAi}
+              title="快捷键 G：AI 自动游玩，每秒 2 步"
+            >
+              {aiOn() ? "⏸ 停止托管" : "🤖 AI 托管"}
+            </button>
           </div>
+
+          <Show when={aiOn()}>
+            <div class="ai-badge" role="status">
+              <span class="ai-dot" />
+              AI 托管中 · 每秒 2 步 · 搜{aiDepthReached()}层
+              <Show when={aiDir()} fallback={null}>
+                <span class="ai-step">上一步 {DIR_ARROW[aiDir()!]}</span>
+              </Show>
+            </div>
+          </Show>
 
           <div class="mobile-tabs" role="navigation" aria-label="更多功能">
             <button class="btn sm" onClick={() => gotoCard("card-saves")}>
@@ -501,6 +598,9 @@ export default function App() {
             </button>
             <button class="btn sm" onClick={() => gotoCard("card-history")}>
               历史
+            </button>
+            <button class="btn sm" onClick={() => gotoCard("card-ai")}>
+              AI 设置
             </button>
             <button class="btn ghost sm" onClick={() => gotoCard("card-help")}>
               帮助
@@ -571,7 +671,7 @@ export default function App() {
             </Show>
           </div>
 
-          <p class="hint">方向键 / WASD 或滑动棋盘移动 · Z 撤销 · Y 重做</p>
+          <p class="hint">方向键 / WASD 或滑动棋盘移动 · Z 撤销 · Y 重做 · G 托管</p>
         </section>
 
         {/* 右：存档区（桌面端侧栏 / 移动端底部抽屉） */}
@@ -703,6 +803,40 @@ export default function App() {
             </Show>
           </section>
 
+          <section class="card" id="card-ai">
+            <div class="card-head">
+              <h2>AI 设置</h2>
+              <span class="count">{aiDepth()} 层</span>
+            </div>
+            <p class="muted">
+              搜索层数越高 AI 看得越远，但单步思考越久（每步最多想
+              250ms，超时用已算好的层数走）。默认 5 层，最高 8 层，改完即时生效。
+            </p>
+            <div class="ai-setting">
+              <span class="ai-range-min">1</span>
+              <input
+                type="range"
+                class="ai-range"
+                min={AI_DEPTH_MIN}
+                max={AI_DEPTH_MAX}
+                step={1}
+                value={aiDepth()}
+                onInput={(e) => changeAiDepth(Number(e.currentTarget.value))}
+                aria-label="AI 搜索层数"
+              />
+              <span class="ai-range-max">8</span>
+              <button
+                class="mini"
+                onClick={() => {
+                  changeAiDepth(AI_DEPTH_DEFAULT);
+                  notify(`已恢复默认 ${AI_DEPTH_DEFAULT} 层`);
+                }}
+              >
+                恢复默认
+              </button>
+            </div>
+          </section>
+
           <section class="card" id="card-help">
             <div class="card-head">
               <h2>玩法说明</h2>
@@ -715,7 +849,12 @@ export default function App() {
             <h3 class="help-h">快捷键</h3>
             <p class="muted">
               <kbd>←↑↓→</kbd> 移动 · <kbd>Z</kbd> 撤销 · <kbd>Shift+Z</kbd>/
-              <kbd>Y</kbd> 重做 · <kbd>N</kbd> 新开一局
+              <kbd>Y</kbd> 重做 · <kbd>G</kbd> AI 托管 · <kbd>N</kbd> 新开一局
+            </p>
+            <h3 class="help-h">AI 托管</h3>
+            <p class="muted">
+              点「🤖 AI 托管」或按 <kbd>G</kbd> 让 AI 接管棋盘，每秒走 2
+              步，适合泡杯茶慢慢看。托管中可随时手动走棋、撤销，或再按一次停止；终局时会自动停下。
             </p>
             <h3 class="help-h">存档与回退</h3>
             <p class="muted">
