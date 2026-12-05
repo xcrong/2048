@@ -319,6 +319,9 @@ kbd {
 }
 
 /* 棋盘 */
+.board-wrap {
+  display: contents;
+}
 .board {
   position: relative;
   width: 100%;
@@ -630,13 +633,16 @@ kbd {
     flex: 1;
   }
   .board {
-    width: min(100%, calc(100vh - 392px));
-    width: min(100%, max(160px, calc(100dvh - 392px)));
+    width: 100%;
     min-width: 0;
   }
-  .board-col.ai-live .board {
-    width: min(100%, calc(100vh - 426px));
-    width: min(100%, max(160px, calc(100dvh - 426px)));
+  /* 棋盘外框：占满上方内容剩下的全部空间，尺寸由 JS 实测后写入 */
+  .board-wrap {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
   }
   .hint,
   .foot {
@@ -756,13 +762,6 @@ kbd {
   .controls .btn {
     flex: 1 1 40%;
   }
-  /* 控制区换两行，棋盘高度预算同步增加 */
-  .board {
-    width: min(100%, max(160px, calc(100dvh - 436px)));
-  }
-  .board-col.ai-live .board {
-    width: min(100%, max(160px, calc(100dvh - 470px)));
-  }
   .cells,
   .tiles {
     inset: 10px;
@@ -799,9 +798,13 @@ kbd {
   .mobile-tabs {
     margin-bottom: 6px;
   }
-  .board-col.ai-live .board {
-    width: min(100%, max(140px, calc(100dvh - 234px)));
+  .board {
+    width: 100%;
   }
+}
+
+/* 桌面端超矮视口：保留高度预算公式（移动端走 JS 实测） */
+@media (max-height: 500px) and (min-width: 900px) {
   .board {
     width: min(100%, calc(100vh - 200px));
     width: min(100%, max(140px, calc(100dvh - 200px)));

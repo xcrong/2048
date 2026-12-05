@@ -111,6 +111,20 @@ export default function App() {
 
   let toastTimer: number | undefined;
   let boardRef: HTMLDivElement | undefined;
+  let wrapRef: HTMLDivElement | undefined;
+  const [boardPx, setBoardPx] = createSignal(0);
+
+  /** 移动端棋盘自适应：实测 wrap 剩余空间，取 min(宽,高) 为边长，填满且不溢出 */
+  function fitBoard() {
+    const el = wrapRef;
+    if (!el) return;
+    if (!window.matchMedia("(max-width: 899px)").matches) {
+      setBoardPx(0);
+      return;
+    }
+    const r = el.getBoundingClientRect();
+    setBoardPx(Math.max(0, Math.floor(Math.min(r.width, r.height))));
+  }
 
   function notify(msg: string) {
     setToast(msg);
@@ -513,6 +527,14 @@ export default function App() {
     setBest(loadBest());
     setAiDepth(loadAiDepth());
     setSaves(loadSaves());
+    // 棋盘尺寸跟随剩余空间：弹窗徽标显隐、旋转、浏览器 chrome 伸缩都会触发
+    const ro = new ResizeObserver(fitBoard);
+    if (wrapRef) ro.observe(wrapRef);
+    window.addEventListener("resize", fitBoard);
+    onCleanup(() => {
+      ro.disconnect();
+      window.removeEventListener("resize", fitBoard);
+    });
     const auto = loadAuto();
     if (auto && Array.isArray(auto.values) && auto.values.length === SIZE) {
       try {
@@ -592,7 +614,7 @@ export default function App() {
 
       <main class="layout">
         {/* 左：棋盘区 */}
-        <section class="board-col" classList={{ "ai-live": aiOn() }}>
+        <section class="board-col">
           <div class="stats">
             <div class="stat">
               <span class="stat-label">分数</span>
@@ -675,7 +697,12 @@ export default function App() {
             </button>
           </div>
 
-          <div ref={boardRef} class="board">
+          <div ref={wrapRef} class="board-wrap">
+          <div
+            ref={boardRef}
+            class="board"
+            style={boardPx() > 0 ? { width: `${boardPx()}px` } : undefined}
+          >
             <div class="cells">
               <For each={Array.from({ length: SIZE * SIZE })}>
                 {(_) => <div class="cell" />}
@@ -737,6 +764,7 @@ export default function App() {
                 </div>
               </div>
             </Show>
+          </div>
           </div>
 
           <p class="hint">方向键 / WASD 或滑动棋盘移动 · Z 撤销 · Y 重做 · G 托管</p>
