@@ -45,9 +45,10 @@
 .btn {
   appearance: none;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--btn);
-  color: #f9f6f2;
+  box-shadow: var(--btn-shadow);
+  color: var(--btn-text);
   font: inherit;
   font-weight: bold;
   font-size: 14px;
@@ -69,9 +70,8 @@
   cursor: not-allowed;
 }
 .btn.ghost {
-  background: #cdc1b4;
-  /* 加深：原 #776e65 在 #cdc1b4 上约 3:1，提到深棕灰改善小字可读 */
-  color: #5c554d;
+  background: var(--ghost-bg);
+  color: var(--ghost-text);
 }
 .btn.sm {
   padding: 8px 12px;
@@ -92,11 +92,12 @@
 kbd {
   font-family: inherit;
   font-size: 12px;
-  background: #fff;
-  border: 1px solid #d8cfc1;
+  background: var(--kbd-bg);
+  border: 1px solid var(--kbd-border);
   border-bottom-width: 2px;
   padding: 1px 6px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
+  color: var(--kbd-text);
 }
 
 /* 布局：一屏内分配，棋盘区 + 功能区 */
@@ -122,6 +123,20 @@ kbd {
   gap: 14px;
   min-height: 0;
 }
+/* 主题/语言切换行（更多抽屉内，各主题共用） */
+.theme-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.theme-row .btn {
+  flex: 1;
+  min-height: 44px;
+}
+.theme-row .theme-on {
+  box-shadow: var(--theme-on-ring);
+}
+
 /* 移动端功能键与底部抽屉（桌面端隐藏） */
 .mobile-tabs,
 .sheet-bar,
@@ -130,7 +145,7 @@ kbd {
 }
 .card {
   background: transparent;
-  border-top: 1px solid #e3dacb;
+  border-top: 1px solid var(--card-border);
   padding: 14px 0 0;
 }
 .card h2 {
@@ -146,11 +161,10 @@ kbd {
 .count {
   font-size: 12px;
   font-weight: 600;
-  /* 加深：原 text-light 在 #eee4da 上对比不足，改深棕仍与米色体系一致 */
-  color: #60544a;
-  background: #eee4da;
+  color: var(--count-text);
+  background: var(--count-bg);
   padding: 3px 10px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
 }
 .muted {
   color: var(--text-light);
@@ -162,7 +176,7 @@ kbd {
   color: var(--text-light);
   font-size: 13.5px;
   line-height: 1.7;
-  border: 1px dashed #d8cfc1;
+  border: 1px dashed var(--empty-border);
   border-radius: var(--radius);
   padding: 12px;
   margin: 0;

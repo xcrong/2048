@@ -1,8 +1,10 @@
-/* 样式入口：按原 cascade 顺序导入，拆分仅为可维护性，不改任何选择器/顺序 */
+/* 样式入口：token → 基础 → 组件 → 响应式 → 主题赋值，顺序不可乱 */
+@import "./styles/tokens.css";
 @import "./styles/base.css";
 @import "./styles/layout.css";
 @import "./styles/hud.css";
 @import "./styles/board.css";
 @import "./styles/panels.css";
 @import "./styles/responsive.css";
-@import "./styles/theme-mc.css";
+@import "./styles/themes/classic.css";
+@import "./styles/themes/mc.css";

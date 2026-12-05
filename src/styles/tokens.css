@@ -1,0 +1,87 @@
+/* 设计 token：全部语义变量，classic 为默认值。
+   组件样式只允许用 var()，禁止硬编码色值；主题文件只负责给变量赋值。 */
+:root {
+  --bg: #faf8ef;
+  --text: #776e65;
+  --text-light: #6e6259;
+  --btn-text: #f9f6f2;
+
+  --board: #bbada0;
+  --cell: rgba(238, 228, 218, 0.35);
+  --btn: #8f7a66;
+  --btn-hover: #9f8b77;
+  --box: #bbada0;
+
+  --radius: 6px;
+  --radius-sm: 3px;
+
+  --font-ui: "Clear Sans", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: "Clear Sans", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  --ghost-bg: #cdc1b4;
+  --ghost-text: #5c554d;
+  --ai-on-bg: #6aa84f;
+  --ai-on-hover: #5d9744;
+
+  --stat-bg: #bbada0;
+  --stat-text: #ffffff;
+  --history-track: #eee4da;
+  --history-fill: #b8aa98;
+  --history-text: #4e4740;
+
+  --surface: #f3eee3;
+  --list-bg: #fffdf8;
+  --list-border: #e3dacb;
+  --card-border: #e3dacb;
+  --count-bg: #eee4da;
+  --count-text: #60544a;
+  --empty-border: #d8cfc1;
+  --input-bg: #ffffff;
+  --input-border: #d8cfc1;
+
+  --overlay-bg: rgba(238, 228, 218, 0.73);
+  --toast-bg: #776e65;
+  --toast-text: #f9f6f2;
+  --kbd-bg: #ffffff;
+  --kbd-border: #d8cfc1;
+  --kbd-text: inherit;
+  --backdrop: rgba(119, 110, 101, 0.35);
+  --danger: #b06a5a;
+  --warn: #e07b39;
+
+  --tile-default-bg: #3c3a32;
+  --tile-default-text: #f9f6f2;
+  --tile-2-bg: #eee4da;
+  --tile-2-text: #776e65;
+  --tile-4-bg: #ede0c8;
+  --tile-4-text: #776e65;
+  --tile-8-bg: #f2b179;
+  --tile-8-text: #f9f6f2;
+  --tile-16-bg: #f59563;
+  --tile-16-text: #f9f6f2;
+  --tile-32-bg: #f67c5f;
+  --tile-32-text: #f9f6f2;
+  --tile-64-bg: #f65e3b;
+  --tile-64-text: #f9f6f2;
+  --tile-128-bg: #edcf72;
+  --tile-128-text: #f9f6f2;
+  --tile-256-bg: #edcc61;
+  --tile-256-text: #f9f6f2;
+  --tile-512-bg: #edc850;
+  --tile-512-text: #f9f6f2;
+  --tile-1024-bg: #edc53f;
+  --tile-1024-text: #f9f6f2;
+  --tile-2048-bg: #edc22e;
+  --tile-2048-text: #f9f6f2;
+
+  /* 签名式效果：classic 为 none，mc 覆盖 */
+  --page-bg-image: none;
+  --title-shadow: none;
+  --tile-text-shadow: none;
+  --btn-shadow: none;
+  --btn-active-shadow: none;
+  --stat-shadow: none;
+  --tile-shadow: none;
+  --board-shadow: none;
+  --theme-on-ring: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+}

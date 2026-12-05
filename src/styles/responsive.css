@@ -126,7 +126,7 @@
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     background: var(--bg);
-    border-top: 2px solid #d8cfc1;
+    border-top: 2px solid var(--input-border);
     border-radius: 14px 14px 0 0;
     padding: 0 16px calc(16px + env(safe-area-inset-bottom));
     box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
@@ -151,7 +151,7 @@
     position: fixed;
     inset: 0;
     z-index: 30;
-    background: rgba(119, 110, 101, 0.35);
+    background: var(--backdrop);
   }
   /* 独立弹窗：一次只显示当前卡片 */
   .side-col .card {

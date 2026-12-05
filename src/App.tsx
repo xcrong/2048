@@ -38,7 +38,7 @@ import {
   playWin,
   setMuted,
 } from "./game/sound";
-import { loadTheme, saveTheme, type Theme } from "./game/theme";
+import { applyTheme, loadTheme, saveTheme, type Theme } from "./game/theme";
 import { chooseMove } from "./game/ai";
 import { NotifyStack, createNotifier } from "./components/Notify";
 import { formatSaveTime, initLang, lang, setLang, t } from "./i18n";
@@ -93,6 +93,7 @@ export default function App() {
     if (th === theme()) return;
     setThemeState(th);
     saveTheme(th);
+    applyTheme(th);
     playClick();
     notify(t(th === "mc" ? "notify.themeMc" : "notify.themeClassic"), "success");
   }
@@ -515,7 +516,9 @@ export default function App() {
     setBest(loadBest());
     setAiDepth(loadAiDepth());
     setSaves(loadSaves());
-    setThemeState(loadTheme());
+    const initial = loadTheme();
+    setThemeState(initial);
+    applyTheme(initial);
     // 棋盘尺寸跟随剩余空间：弹窗徽标显隐、旋转、浏览器 chrome 伸缩都会触发
     const ro = new ResizeObserver(fitBoard);
     if (wrapRef) ro.observe(wrapRef);
@@ -581,8 +584,11 @@ export default function App() {
   const canRedo = () => future().length > 0;
   const historyPct = () => Math.min(100, Math.round((past().length / MAX_HISTORY) * 100));
 
+  // 主题变化即同步到 <html>（挂载点上移后 .page 不再带 data-theme）
+  createEffect(() => applyTheme(theme()));
+
   return (
-    <div class="page" data-theme={theme()}>
+    <div class="page">
       <header class="topbar">
         <div class="top-title">
           <h1 class="title">{t("app.title")}</h1>

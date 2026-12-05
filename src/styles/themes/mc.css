@@ -1,0 +1,196 @@
+/* MC 像素主题：两部分 —— ① 变量赋值 ② 像素签名（字体/体素阴影/纹理）。
+   组件颜色不得在此直接覆盖，一律走变量。 */
+@font-face {
+  font-family: "MC Pixel Latin";
+  src: url("/fonts/mc-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00B7, U+2013-2014, U+2026, U+2190-2193;
+}
+@font-face {
+  font-family: "MC Pixel CN";
+  src: url("/fonts/mc-cjk.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+23F8, U+24D8, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+}
+
+[data-theme="mc"] {
+  --bg: #161616;
+  --text: #ece5d8;
+  --text-light: #c9c0b2;
+  --btn-text: #f0f0f0;
+  --board: #3a3a3a;
+  --cell: #232323;
+  --btn: #6f6f6f;
+  --btn-hover: #7f7f7f;
+  --box: #b38c52;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --font-display: "MC Pixel Latin", "MC Pixel CN", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ghost-bg: #3d3d3d;
+  --ghost-text: #f0f0f0;
+  --ai-on-bg: #4c8a24;
+  --ai-on-hover: #5a9c2e;
+  --stat-bg:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 12px),
+    linear-gradient(#c49a5f, #a37c44);
+  --stat-text: #2a1c08;
+  --history-track: #101010;
+  --history-fill: #5da130;
+  --history-text: #ffffff;
+  --surface: #262626;
+  --list-bg: #191919;
+  --list-border: #000000;
+  --card-border: #3a3a3a;
+  --count-bg: #333333;
+  --count-text: #ffd83d;
+  --empty-border: #5a5a5a;
+  --input-bg: #141414;
+  --input-border: #5a5a5a;
+  --overlay-bg: rgba(12, 10, 8, 0.8);
+  --toast-bg: #202020;
+  --toast-text: #f2ede2;
+  --kbd-bg: #1c1c1c;
+  --kbd-border: #555555;
+  --kbd-text: #ece5d8;
+  --backdrop: rgba(0, 0, 0, 0.55);
+  --danger: #96281f;
+  --warn: #e07b39;
+  --tile-default-bg: #241a26;
+  --tile-default-text: #ffffff;
+  --tile-2-bg: #79553a;
+  --tile-2-text: #ffffff;
+  --tile-4-bg: #b08a4f;
+  --tile-4-text: #2e2008;
+  --tile-8-bg: #707070;
+  --tile-8-text: #ffffff;
+  --tile-16-bg: #1a1d24;
+  --tile-16-text: #ffffff;
+  --tile-32-bg: #d6d6d6;
+  --tile-32-text: #333333;
+  --tile-64-bg: #ffcf3d;
+  --tile-64-text: #4a3200;
+  --tile-128-bg: #c62828;
+  --tile-128-text: #ffffff;
+  --tile-256-bg: #2b4bd8;
+  --tile-256-text: #ffffff;
+  --tile-512-bg: #54e0e0;
+  --tile-512-text: #04403f;
+  --tile-1024-bg: #35c759;
+  --tile-1024-text: #062d0e;
+  --tile-2048-bg: #33252f;
+  --tile-2048-text: #ffffff;
+
+  --page-bg-image: repeating-conic-gradient(#191919 0% 25%, #131313 0% 50%);
+  --title-shadow: 3px 3px 0 #0a0a0a;
+  --tile-text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+  --btn-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.45),
+    0 4px 0 rgba(0, 0, 0, 0.35);
+  --btn-active-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.2),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.45),
+    0 2px 0 rgba(0, 0, 0, 0.35);
+  --stat-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.3),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.35),
+    0 3px 0 rgba(0, 0, 0, 0.4);
+  --tile-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.28),
+    inset -3px -3px 0 rgba(0, 0, 0, 0.38);
+  --board-shadow: 8px 8px 0 rgba(0, 0, 0, 0.45);
+  --theme-on-ring:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.45),
+    inset 0 0 0 2px #ffd83d;
+}
+
+/* —— 签名层：只保留形变/字体/纹理，不写纯色覆盖 —— */
+[data-theme="mc"] .page {
+  background-color: #141414;
+  background-image: var(--page-bg-image);
+  background-size: 28px 28px;
+}
+[data-theme="mc"] .title,
+[data-theme="mc"] .tile,
+[data-theme="mc"] .stat-num,
+[data-theme="mc"] .overlay-seal {
+  /* 像素字只用在标题/棋盘数字/计分数字/终局印章，正文保持系统字体可读 */
+  font-family: var(--font-display);
+  line-height: 1;
+}
+[data-theme="mc"] .title {
+  color: #f4f4f4;
+  text-shadow: var(--title-shadow);
+}
+[data-theme="mc"] .subtitle {
+  color: #cfc6b8;
+}
+[data-theme="mc"] .btn,
+[data-theme="mc"] .mini {
+  border-radius: 0;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+  box-shadow: var(--btn-shadow);
+}
+[data-theme="mc"] .btn:active:not(:disabled),
+[data-theme="mc"] .mini:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--btn-active-shadow);
+}
+[data-theme="mc"] .board {
+  outline: 3px solid #0c0c0c;
+  outline-offset: -3px;
+  box-shadow: var(--board-shadow);
+}
+[data-theme="mc"] .cell {
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+[data-theme="mc"] .tile {
+  text-shadow: var(--tile-text-shadow);
+}
+[data-theme="mc"] .v32,
+[data-theme="mc"] .v64,
+[data-theme="mc"] .v512,
+[data-theme="mc"] .v1024 {
+  text-shadow: none;
+}
+[data-theme="mc"] .v2048 {
+  text-shadow:
+    2px 2px 0 #000,
+    0 0 10px rgba(255, 200, 60, 0.9);
+}
+[data-theme="mc"] .history-bar {
+  outline: 2px solid #000;
+}
+[data-theme="mc"] .history-text {
+  text-shadow: 1px 1px 0 #000;
+}
+[data-theme="mc"] .hist-item:hover {
+  border-color: #6abe30;
+}
+[data-theme="mc"] .input:focus {
+  border-color: #6abe30;
+}
+
+/* MC 下小屏：像素字更宽，数字再收一档 */
+@media (max-width: 520px) {
+  [data-theme="mc"] .tile {
+    font-size: 22px;
+  }
+  [data-theme="mc"] .tile[data-len="3"] {
+    font-size: 18px;
+  }
+  [data-theme="mc"] .tile[data-len="4"] {
+    font-size: 14px;
+  }
+  [data-theme="mc"] .tile[data-len="5"] {
+    font-size: 11px;
+  }
+  [data-theme="mc"] .stat-num {
+    font-size: 13px;
+  }
+}

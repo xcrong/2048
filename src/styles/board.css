@@ -7,6 +7,7 @@
   width: 100%;
   aspect-ratio: 1;
   background: var(--board);
+  box-shadow: var(--board-shadow);
   border-radius: var(--radius);
   padding: 12px;
   touch-action: none;
@@ -23,7 +24,7 @@
 }
 .cell {
   background: var(--cell);
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
 }
 .tiles {
   position: absolute;
@@ -38,11 +39,14 @@
   height: 100%;
   display: grid;
   place-items: center;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--tile-shadow);
+  text-shadow: var(--tile-text-shadow);
+  font-family: var(--font-display);
   font-weight: bold;
   font-size: 44px;
-  color: #f9f6f2;
-  background: #3c3a32;
+  color: var(--tile-default-text);
+  background: var(--tile-default-bg);
 }
 .tile[data-len="3"] {
   font-size: 36px;
@@ -54,42 +58,50 @@
   font-size: 24px;
 }
 
-/* 经典配色 */
+/* 方块配色：只引用 token，主题文件赋值 */
 .v2 {
-  background: #eee4da;
-  color: #776e65;
+  background: var(--tile-2-bg);
+  color: var(--tile-2-text);
 }
 .v4 {
-  background: #ede0c8;
-  color: #776e65;
+  background: var(--tile-4-bg);
+  color: var(--tile-4-text);
 }
 .v8 {
-  background: #f2b179;
+  background: var(--tile-8-bg);
+  color: var(--tile-8-text);
 }
 .v16 {
-  background: #f59563;
+  background: var(--tile-16-bg);
+  color: var(--tile-16-text);
 }
 .v32 {
-  background: #f67c5f;
+  background: var(--tile-32-bg);
+  color: var(--tile-32-text);
 }
 .v64 {
-  background: #f65e3b;
+  background: var(--tile-64-bg);
+  color: var(--tile-64-text);
 }
 .v128 {
-  background: #edcf72;
-  color: #f9f6f2;
+  background: var(--tile-128-bg);
+  color: var(--tile-128-text);
 }
 .v256 {
-  background: #edcc61;
+  background: var(--tile-256-bg);
+  color: var(--tile-256-text);
 }
 .v512 {
-  background: #edc850;
+  background: var(--tile-512-bg);
+  color: var(--tile-512-text);
 }
 .v1024 {
-  background: #edc53f;
+  background: var(--tile-1024-bg);
+  color: var(--tile-1024-text);
 }
 .v2048 {
-  background: #edc22e;
+  background: var(--tile-2048-bg);
+  color: var(--tile-2048-text);
 }
 
 /* 遮罩 */
@@ -100,12 +112,13 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius);
-  background: rgba(238, 228, 218, 0.73);
+  background: var(--overlay-bg);
 }
 .overlay-card {
   text-align: center;
 }
 .overlay-seal {
+  font-family: var(--font-display);
   font-size: 40px;
   font-weight: bold;
   color: var(--text);

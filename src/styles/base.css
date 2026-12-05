@@ -1,17 +1,4 @@
-/* 经典 2048 风格：米色底 + 棕灰棋盘，无多余动效 */
-:root {
-  --bg: #faf8ef;
-  --text: #776e65;
-  /* 加深小字对比：原 #9b8f83 在米色底上约 3:1，未达 AA，改深至约 5:1 */
-  --text-light: #6e6259;
-  --board: #bbada0;
-  --cell: rgba(238, 228, 218, 0.35);
-  --btn: #8f7a66;
-  --btn-hover: #9f8b77;
-  --box: #bbada0;
-  --radius: 6px;
-}
-
+/* 基础：reset + 全局焦点态，不放任何主题色 */
 * {
   box-sizing: border-box;
 }
@@ -26,9 +13,13 @@ body {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: "Clear Sans", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--font-ui);
   -webkit-tap-highlight-color: transparent;
   position: fixed;
   inset: 0;
   width: 100%;
+}
+:focus-visible {
+  outline: 2px solid var(--btn);
+  outline-offset: 2px;
 }
