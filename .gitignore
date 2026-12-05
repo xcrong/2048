@@ -5,3 +5,8 @@ dist/
 /tmp/
 # 字体子集是构建产物，由 scripts/subset-fonts.mjs 按 locales 自动生成，不进仓
 public/fonts/*.woff2
+# 原字体大文件（OFL，来源见 scripts/FONT-SOURCES.md）不进仓，构建时自动下载+子集
+assets/fonts-src/*.ttf
+assets/fonts-src/*.otf
+assets/fonts-src/*.woff
+assets/fonts-src/*.woff2

@@ -15,7 +15,6 @@ import {
   AI_DEPTH_MAX,
   AI_DEPTH_MIN,
   MAX_HISTORY,
-  formatTime,
   loadAiDepth,
   loadAuto,
   loadBest,
@@ -42,6 +41,7 @@ import {
 import { loadTheme, saveTheme, type Theme } from "./game/theme";
 import { chooseMove } from "./game/ai";
 import { NotifyStack, createNotifier } from "./components/Notify";
+import { formatSaveTime, initLang, lang, setLang, t } from "./i18n";
 import type { AiRequest, AiResponse } from "./game/ai.worker";
 
 const DIRS: Record<string, Direction> = {
@@ -83,24 +83,18 @@ export default function App() {
   const [mutedUi, setMutedUi] = createSignal(false);
   /** 移动端底部抽屉：存档 / 历史 / AI 设置 / 帮助 / 更多各用独立弹窗，不共用 */
   type SheetKind = "saves" | "history" | "ai" | "help" | "more";
-  const SHEET_TITLES: Record<SheetKind, string> = {
-    saves: "手动存档",
-    history: "回退历史",
-    ai: "AI 设置",
-    help: "玩法说明",
-    more: "更多功能",
-  };
   const [sheet, setSheet] = createSignal<SheetKind | null>(null);
+  const sheetTitle = () => (sheet() ? t(`sheet.${sheet()}`) : "");
   const [aiOn, setAiOn] = createSignal(false);
   const [aiDepth, setAiDepth] = createSignal(AI_DEPTH_DEFAULT);
   /** 主题：classic 米色原版 / mc 像素方块风，顶栏与更多抽屉共用切换，持久到 localStorage */
   const [theme, setThemeState] = createSignal<Theme>("classic");
-  function setTheme(t: Theme) {
-    if (t === theme()) return;
-    setThemeState(t);
-    saveTheme(t);
+  function setTheme(th: Theme) {
+    if (th === theme()) return;
+    setThemeState(th);
+    saveTheme(th);
     playClick();
-    notify(t === "mc" ? "已切换到 MC 主题" : "已切换到经典主题", "success");
+    notify(t(th === "mc" ? "notify.themeMc" : "notify.themeClassic"), "success");
   }
 
   /** 打开某张卡片：桌面端在侧栏内滚动，移动端打开该卡片的独立弹窗 */
@@ -223,12 +217,12 @@ export default function App() {
     if (reached && !won()) {
       setWon(true);
       if (!quiet) playWin();
-      notify("你拼出了 2048！", "success");
+      notify(t("notify.win"), "success");
     }
     if (!canMove(values)) {
       setOver(true);
       if (!quiet) playOver();
-      notify("棋盘已满，对局结束", "warn");
+      notify(t("notify.over"), "warn");
     }
     persist();
   }
@@ -270,12 +264,12 @@ export default function App() {
     if (JSON.stringify(valuesFromTiles(tiles(), SIZE)) !== pending.fingerprint) return;
     if (over()) {
       setAiOn(false);
-      notify("AI 托管结束：棋局已终局", "warn");
+      notify(t("notify.aiEndOver"), "warn");
       return;
     }
     if (!e.data.dir) {
       setAiOn(false);
-      notify("AI 托管结束：没有可走的步骤了", "warn");
+      notify(t("notify.aiEndNoMove"), "warn");
       return;
     }
     // 拼出 2048 不再弹窗：只响一声 + 发条通知，棋局不断
@@ -286,7 +280,7 @@ export default function App() {
     if (!aiOn()) return;
     if (over()) {
       setAiOn(false);
-      notify("AI 托管结束：棋局已终局", "warn");
+      notify(t("notify.aiEndOver"), "warn");
       return;
     }
     if (aiPending) return; // 上一步还没算完，跳过这一拍，避免请求堆积
@@ -298,7 +292,7 @@ export default function App() {
       const pick = chooseMove(values, { timeBudgetMs: 250, maxDepth });
       if (!pick) {
         setAiOn(false);
-        notify("AI 托管结束：没有可走的步骤了", "warn");
+        notify(t("notify.aiEndNoMove"), "warn");
         return;
       }
       applyMove(pick.dir);
@@ -320,37 +314,37 @@ export default function App() {
   function toggleAi() {
     if (aiOn()) {
       setAiOn(false);
-      notify("已停止 AI 托管");
+      notify(t("notify.aiStopped"));
       return;
     }
     if (over()) {
-      notify("本局已结束，新开一局后再托管吧");
+      notify(t("notify.aiOverNew"));
       return;
     }
     ensureAudio();
     setAiOn(true);
     playClick();
-    notify("AI 托管开始（每秒 2 步），按 G 或按钮停止", "success");
+    notify(t("notify.aiStarted"), "success");
     aiStep();
   }
 
   function undo() {
     const p = past();
     if (!p.length) {
-      notify("没有可回退的步骤了");
+      notify(t("notify.noUndo"));
       return;
     }    const prev = p[p.length - 1];
     setPast(p.slice(0, -1));
     setFuture((f) => [...f, snapshot()]);
     restore(prev, { keepHistory: true });
     playUndo();
-    notify(`已回退 1 步（剩余可回退 ${p.length - 1} 步）`);
+    notify(t("notify.undone", { left: p.length - 1 }));
   }
 
   function redo() {
     const f = future();
     if (!f.length) {
-      notify("没有可重做的步骤了");
+      notify(t("notify.noRedo"));
       return;
     }
     const next = f[f.length - 1];
@@ -362,7 +356,7 @@ export default function App() {
     });
     restore(next, { keepHistory: true });
     playUndo();
-    notify("已重做 1 步");
+    notify(t("notify.redone"));
   }
 
   /** 跳到历史中任意一步：之后的状态自动变为可重做 */
@@ -377,14 +371,14 @@ export default function App() {
     restore(target, { keepHistory: true });
     setSheet(null);
     playUndo();
-    notify(`已回到第 ${target.moveCount} 步（之后 ${forward.length} 步可重做）`);
+    notify(t("notify.jumped", { step: target.moveCount, fwd: forward.length }));
   }
 
   // ---- 手动存档 ----
   function createSave() {
     const name =
       saveName().trim() ||
-      `存档 ${saves().length + 1} · ${score()} 分 · ${maxTile(tiles())}`;
+      t("saves.defaultName", { i: saves().length + 1, score: score(), max: maxTile(tiles()) });
     const slot: SaveSlot = { id: uid(), name, createdAt: Date.now(), snapshot: snapshot() };
     const list = [slot, ...saves()].slice(0, 20);
     setSaves(list);
@@ -392,7 +386,7 @@ export default function App() {
     saveAuto(snapshot());
     setSaveName("");
     playClick();
-    notify(`已保存「${name}」`, "success");
+    notify(t("notify.saved", { name }), "success");
   }
 
   function loadSave(slot: SaveSlot) {
@@ -401,7 +395,7 @@ export default function App() {
     restore(slot.snapshot, { keepHistory: true });
     setSheet(null);
     playClick();
-    notify(`已载入「${slot.name}」`, "success");
+    notify(t("notify.loaded", { name: slot.name }), "success");
   }
 
   function overwriteSave(slot: SaveSlot) {
@@ -410,14 +404,14 @@ export default function App() {
     );
     setSaves(list);
     persistSaves(list);
-    notify(`已用当前棋局覆盖「${slot.name}」`, "success");
+    notify(t("notify.overwrote", { name: slot.name }), "success");
   }
 
   function deleteSave(id: string) {
     const target = saves().find((s) => s.id === id);
     setSaves(saves().filter((s) => s.id !== id));
     persistSaves(saves());
-    notify(target ? `已删除「${target.name}」` : "已删除存档");
+    notify(target ? t("notify.deleted", { name: target.name }) : t("notify.deletedGeneric"));
   }
 
   function exportAll() {
@@ -425,10 +419,10 @@ export default function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `2048-存档-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `${t("saves.filePrefix")}-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    notify("已导出全部存档为 JSON", "success");
+    notify(t("notify.exported"), "success");
   }
 
   async function importFile(file: File | undefined) {
@@ -443,9 +437,9 @@ export default function App() {
         .slice(0, 20);
       setSaves(cleaned);
       persistSaves(cleaned);
-      notify(`已导入 ${cleaned.length} 个存档`, "success");
+      notify(t("notify.imported", { n: cleaned.length }), "success");
     } catch {
-      notify("导入失败：文件格式不正确", "warn");
+      notify(t("notify.importFail"), "warn");
     }
   }
 
@@ -504,7 +498,7 @@ export default function App() {
   async function installApp() {
     const evt = installEvt();
     if (!evt) {
-      notify("已是独立应用，或浏览器暂不支持安装提示");
+      notify(t("notify.installTip"));
       return;
     }
     (evt as any).prompt();
@@ -517,6 +511,7 @@ export default function App() {
 
   onMount(() => {
     setMutedUi(isMuted());
+    initLang();
     setBest(loadBest());
     setAiDepth(loadAiDepth());
     setSaves(loadSaves());
@@ -540,6 +535,15 @@ export default function App() {
       }
     }
     startFresh(false);
+  });
+
+  // 标题跟随语言
+  createEffect(() => {
+    try {
+      document.title = t("app.title");
+    } catch {
+      /* 忽略 */
+    }
   });
 
   createEffect(() => {
@@ -581,54 +585,54 @@ export default function App() {
     <div class="page" data-theme={theme()}>
       <header class="topbar">
         <div class="top-title">
-          <h1 class="title">从容 2048</h1>
-          <p class="subtitle">合并数字，拼出 2048！</p>
+          <h1 class="title">{t("app.title")}</h1>
+          <p class="subtitle">{t("app.subtitle")}</p>
         </div>
         <div class="top-actions">
           <button
             class="btn ghost sm icon-btn"
-            aria-label={mutedUi() ? "取消静音" : "静音"}
-            title={mutedUi() ? "取消静音" : "静音"}
+            aria-label={mutedUi() ? t("top.unmute") : t("top.mute")}
+            title={mutedUi() ? t("top.unmute") : t("top.mute")}
             onClick={() => {
               const next = !mutedUi();
               setMuted(next);
               setMutedUi(next);
               if (!next) playClick();
-              notify(next ? "已静音" : "已开启音效");
+              notify(t(next ? "notify.muted" : "notify.unmuted"));
             }}
           >
             <span class="top-ico" aria-hidden="true">
               {mutedUi() ? "🔇" : "🔊"}
             </span>
-            <span class="top-btn-text">{mutedUi() ? "静音" : "音效"}</span>
+            <span class="top-btn-text">{mutedUi() ? t("top.muted") : t("top.sound")}</span>
           </button>
           <Show when={installEvt()}>
             <button class="btn ghost install-top" onClick={installApp}>
-              ⬇ 安装应用
+              {t("top.install")}
             </button>
           </Show>
           <button
             class="btn ghost sm icon-btn"
-            aria-label={theme() === "mc" ? "切换到经典主题" : "切换到 MC 主题"}
-            title={theme() === "mc" ? "切换到经典主题" : "切换到 MC 主题"}
+            aria-label={theme() === "mc" ? t("top.toClassic") : t("top.toMc")}
+            title={theme() === "mc" ? t("top.toClassic") : t("top.toMc")}
             aria-pressed={theme() === "mc"}
             onClick={() => setTheme(theme() === "mc" ? "classic" : "mc")}
           >
             <span class="top-ico" aria-hidden="true">
               {theme() === "mc" ? "🌾" : "⛏"}
             </span>
-            <span class="top-btn-text">{theme() === "mc" ? "经典" : "MC"}</span>
+            <span class="top-btn-text">{theme() === "mc" ? t("top.classic") : t("top.mc")}</span>
           </button>
           <button
             class="btn ghost sm icon-btn"
-            aria-label="玩法说明"
-            title="玩法说明"
+            aria-label={t("top.help")}
+            title={t("top.help")}
             onClick={() => gotoCard("help", "card-help")}
           >
             <span class="top-ico" aria-hidden="true">
               ⓘ
             </span>
-            <span class="top-btn-text">玩法说明</span>
+            <span class="top-btn-text">{t("top.help")}</span>
           </button>
         </div>
       </header>
@@ -638,19 +642,19 @@ export default function App() {
         <section class="board-col">
           <div class="stats">
             <div class="stat">
-              <span class="stat-label">分数</span>
+              <span class="stat-label">{t("stats.score")}</span>
               <strong class="stat-num">{score()}</strong>
             </div>
             <div class="stat">
-              <span class="stat-label">最高</span>
+              <span class="stat-label">{t("stats.best")}</span>
               <strong class="stat-num gold">{best()}</strong>
             </div>
             <div class="stat">
-              <span class="stat-label">步数</span>
+              <span class="stat-label">{t("stats.moves")}</span>
               <strong class="stat-num">{moves()}</strong>
             </div>
             <div class="stat">
-              <span class="stat-label">可回退</span>
+              <span class="stat-label">{t("stats.undoable")}</span>
               <strong class="stat-num jade">
                 {past().length}
                 <span class="stat-max">/{MAX_HISTORY}</span>
@@ -658,14 +662,17 @@ export default function App() {
             </div>
           </div>
 
-          <div class="history-bar" title={`历史记录 ${past().length}/${MAX_HISTORY}`}>
+          <div
+            class="history-bar"
+            title={t("historyBar.label", { n: past().length, max: MAX_HISTORY })}
+          >
             <div class="history-fill" style={{ width: `${historyPct()}%` }} />
             <span class="history-text">
               {past().length === 0
-                ? "走一步试试，历史从这里开始"
+                ? t("historyBar.start")
                 : past().length >= MAX_HISTORY
-                  ? `历史已满（保留最近 ${MAX_HISTORY} 步）`
-                  : `已记录 ${past().length} 步 · 最多 ${MAX_HISTORY} 步`}
+                  ? t("historyBar.full", { max: MAX_HISTORY })
+                  : t("historyBar.recorded", { n: past().length, max: MAX_HISTORY })}
             </span>
           </div>
 
@@ -682,18 +689,18 @@ export default function App() {
             </div>
             <div class="tiles">
               <For each={tiles()}>
-                {(t) => (
+                {(tile) => (
                   <div
                     class="tile-slot"
                     style={{
-                      left: `${(t.col * 100) / SIZE}%`,
-                      top: `${(t.row * 100) / SIZE}%`,
+                      left: `${(tile.col * 100) / SIZE}%`,
+                      top: `${(tile.row * 100) / SIZE}%`,
                       width: `${100 / SIZE}%`,
                       height: `${100 / SIZE}%`,
                     }}
                   >
-                    <div class={`tile v${t.value}`} data-len={String(t.value).length}>
-                      {t.value}
+                    <div class={`tile v${tile.value}`} data-len={String(tile.value).length}>
+                      {tile.value}
                     </div>
                   </div>
                 )}
@@ -703,16 +710,17 @@ export default function App() {
             <Show when={over()}>
               <div class="overlay">
                 <div class="overlay-card">
-                  <div class="overlay-seal dim">游戏结束</div>
+                  <div class="overlay-seal dim">{t("overlay.gameOver")}</div>
                   <p>
-                    本局得分 <strong>{score()}</strong> · 共 <strong>{moves()}</strong> 步
+                    {t("overlay.scoreLabel")} <strong>{score()}</strong> ·{" "}
+                    {t("overlay.movesLabel", { moves: moves() })}
                   </p>
                   <div class="overlay-btns">
                     <button class="btn primary" onClick={() => startFresh(true)}>
-                      再来一局
+                      {t("overlay.again")}
                     </button>
                     <button class="btn" disabled={!canUndo()} onClick={undo}>
-                      回退一步
+                      {t("overlay.undoBack")}
                     </button>
                   </div>
                 </div>
@@ -722,68 +730,68 @@ export default function App() {
           </div>
 
           <div class="controls">
-            <button class="btn primary" onClick={() => startFresh(true)} title="快捷键 N">
-              新开一局
+            <button class="btn primary" onClick={() => startFresh(true)} title={t("controls.newTitle")}>
+              {t("controls.new")}
             </button>
-            <button class="btn" disabled={!canUndo()} onClick={undo} title="快捷键 Z">
-              ⟲ 撤销
+            <button class="btn" disabled={!canUndo()} onClick={undo} title={t("controls.undoTitle")}>
+              {t("controls.undo")}
             </button>
             <button
               class="btn redo-btn"
               disabled={!canRedo()}
               onClick={redo}
-              title="快捷键 Y / Shift+Z"
+              title={t("controls.redoTitle")}
             >
-              ⟳ 重做
+              {t("controls.redo")}
             </button>
             <button
               class={aiOn() ? "btn ai-on" : "btn"}
               onClick={toggleAi}
-              title="快捷键 G：AI 自动游玩，每秒 2 步"
+              title={t("controls.aiTitle")}
             >
-              {aiOn() ? "⏸ 停止托管" : "🤖 AI 托管"}
+              {aiOn() ? t("controls.aiStop") : t("controls.aiStart")}
             </button>
             <button
               class="btn more-btn"
               onClick={() => setSheet("more")}
-              aria-label="更多功能：重做、存档、历史、AI 设置、帮助"
-              title="更多功能"
+              aria-label={t("controls.moreLabel")}
+              title={t("controls.moreLabel")}
             >
-              ⋯更多
+              {t("controls.more")}
             </button>
           </div>
 
-          <p class="hint">方向键 / WASD 或滑动棋盘移动 · Z 撤销 · Y 重做 · G 托管</p>
+          <p class="hint">{t("hint.text")}</p>
         </section>
 
         {/* 右：功能区（桌面端侧栏 / 移动端独立弹窗） */}
         <aside class={sheet() ? `side-col open show-${sheet()}` : "side-col"}>
           <div class="sheet-bar">
-            <strong>{sheet() ? SHEET_TITLES[sheet()!] : ""}</strong>
+            <strong>{sheetTitle()}</strong>
             <button class="mini" onClick={() => setSheet(null)}>
-              关闭
+              {t("sheet.close")}
             </button>
           </div>
           <section class="card" id="card-saves">
             <div class="card-head">
-              <h2>手动存档</h2>
+              <h2>{t("saves.title")}</h2>
               <span class="count">{saves().length}/20</span>
             </div>
             <div class="save-new">
               <input
                 class="input"
-                placeholder="给这个局面起个名字（可选）"
+                placeholder={t("saves.placeholder")}
                 value={saveName()}
                 onInput={(e) => setSaveName(e.currentTarget.value)}
                 maxlength={24}
               />
               <button class="btn primary" onClick={createSave}>
-                保存当前
+                {t("saves.save")}
               </button>
             </div>
             <Show
               when={saves().length > 0}
-              fallback={<p class="empty">还没有存档。打到关键局面时，点「保存当前」把它冻起来。</p>}
+              fallback={<p class="empty">{t("saves.empty")}</p>}
             >
               <ul class="save-list">
                 <For each={saves()}>
@@ -792,19 +800,19 @@ export default function App() {
                       <div class="save-meta">
                         <strong class="save-name">{s.name}</strong>
                         <span class="save-sub">
-                          {formatTime(s.createdAt)} · {s.snapshot.score} 分 ·{" "}
-                          {s.snapshot.moveCount} 步
+                          {formatSaveTime(s.createdAt)} ·{" "}
+                          {t("saves.meta", { score: s.snapshot.score, moves: s.snapshot.moveCount })}
                         </span>
                       </div>
                       <div class="save-btns">
                         <button class="mini" onClick={() => loadSave(s)}>
-                          载入
+                          {t("saves.load")}
                         </button>
-                        <button class="mini" onClick={() => overwriteSave(s)} title="用当前局面覆盖此存档">
-                          覆盖
+                        <button class="mini" onClick={() => overwriteSave(s)} title={t("saves.overwriteTitle")}>
+                          {t("saves.overwrite")}
                         </button>
                         <button class="mini danger" onClick={() => deleteSave(s.id)}>
-                          删除
+                          {t("saves.delete")}
                         </button>
                       </div>
                     </li>
@@ -814,10 +822,10 @@ export default function App() {
             </Show>
             <div class="save-io">
               <button class="btn ghost sm" onClick={exportAll} disabled={saves().length === 0}>
-                导出 JSON
+                {t("saves.export")}
               </button>
               <label class="btn ghost sm file">
-                导入 JSON
+                {t("saves.import")}
                 <input
                   type="file"
                   accept="application/json,.json"
@@ -833,21 +841,18 @@ export default function App() {
 
           <section class="card" id="card-history">
             <div class="card-head">
-              <h2>回退历史</h2>
+              <h2>{t("history.title")}</h2>
               <span class="count">
                 {past().length}/{MAX_HISTORY}
               </span>
             </div>
-            <p class="muted">
-              每次有效移动记 1 步，最多保留最近 {MAX_HISTORY}{" "}
-              步。点下面任意一步可直接跳回，跳过的内容自动变为可重做；载入存档前当前局面也会自动记入历史，不怕丢。
-            </p>
+            <p class="muted">{t("history.desc", { max: MAX_HISTORY })}</p>
             <div class="row-btns">
               <button class="btn sm" disabled={!canUndo()} onClick={undo}>
-                撤销一步
+                {t("history.undo")}
               </button>
               <button class="btn sm" disabled={!canRedo()} onClick={redo}>
-                重做一步
+                {t("history.redo")}
               </button>
               <button
                 class="btn ghost sm"
@@ -856,27 +861,27 @@ export default function App() {
                   setPast([]);
                   setFuture([]);
                   persist();
-                  notify("已清空回退历史");
+                  notify(t("notify.historyCleared"));
                 }}
               >
-                清空历史
+                {t("history.clear")}
               </button>
             </div>
             <Show when={future().length > 0}>
-              <p class="muted">另有 {future().length} 步可重做。</p>
+              <p class="muted">{t("history.redoable", { n: future().length })}</p>
             </Show>
             <Show when={past().length > 0}>
               <p class="muted" style="margin-bottom:6px">
-                历史时间线（点任意一步直接回到）：
+                {t("history.timeline")}
               </p>
               <ol class="history-list">
                 <For each={[...past()].map((s, i) => ({ s, i })).reverse()}>
                   {({ s, i }) => (
                     <li>
                       <button class="hist-item" onClick={() => jumpTo(i)}>
-                        <span class="hist-step">第 {s.moveCount} 步</span>
-                        <span>{s.score} 分</span>
-                        <span>最大 {Math.max(...s.values.flat())}</span>
+                        <span class="hist-step">{t("history.step", { n: s.moveCount })}</span>
+                        <span>{t("history.score", { score: s.score })}</span>
+                        <span>{t("history.max", { v: Math.max(...s.values.flat()) })}</span>
                       </button>
                     </li>
                   )}
@@ -887,15 +892,12 @@ export default function App() {
 
           <section class="card" id="card-ai">
             <div class="card-head">
-              <h2>AI 设置</h2>
-              <span class="count">{aiDepth()} 层</span>
+              <h2>{t("ai.title")}</h2>
+              <span class="count">{t("ai.layers", { n: aiDepth() })}</span>
             </div>
-            <p class="muted">
-              搜索层数越高 AI 看得越远，但单步思考越久（每步最多想
-              250ms，超时用已算好的层数走）。默认 5 层，最高 8 层，改完即时生效。
-            </p>
+            <p class="muted">{t("ai.desc", { def: AI_DEPTH_DEFAULT, max: AI_DEPTH_MAX })}</p>
             <div class="ai-setting">
-              <span class="ai-range-min">1</span>
+              <span class="ai-range-min">{AI_DEPTH_MIN}</span>
               <input
                 type="range"
                 class="ai-range"
@@ -904,40 +906,64 @@ export default function App() {
                 step={1}
                 value={aiDepth()}
                 onInput={(e) => changeAiDepth(Number(e.currentTarget.value))}
-                aria-label="AI 搜索层数"
+                aria-label={t("ai.depthA11y")}
               />
-              <span class="ai-range-max">8</span>
+              <span class="ai-range-max">{AI_DEPTH_MAX}</span>
               <button
                 class="mini"
                 onClick={() => {
                   changeAiDepth(AI_DEPTH_DEFAULT);
-                  notify(`已恢复默认 ${AI_DEPTH_DEFAULT} 层`);
+                  notify(t("notify.aiReset", { n: AI_DEPTH_DEFAULT }));
                 }}
               >
-                恢复默认
+                {t("ai.restore")}
               </button>
             </div>
           </section>
 
           <section class="card" id="card-more">
             <div class="card-head">
-              <h2>更多功能</h2>
+              <h2>{t("more.title")}</h2>
             </div>
             <div class="more-list">
-              <div class="theme-row" role="group" aria-label="主题切换">
+              <div class="theme-row" role="group" aria-label={t("more.themeLabel")}>
                 <button
                   class={theme() === "classic" ? "btn sm theme-on" : "btn sm ghost"}
                   aria-pressed={theme() === "classic"}
                   onClick={() => setTheme("classic")}
                 >
-                  🌾 经典
+                  {t("more.classic")}
                 </button>
                 <button
                   class={theme() === "mc" ? "btn sm theme-on" : "btn sm ghost"}
                   aria-pressed={theme() === "mc"}
                   onClick={() => setTheme("mc")}
                 >
-                  ⛏ MC
+                  {t("more.mc")}
+                </button>
+              </div>
+              <div class="theme-row" role="group" aria-label={t("more.langLabel")}>
+                <button
+                  class={lang() === "zh-Hans" ? "btn sm theme-on" : "btn sm ghost"}
+                  aria-pressed={lang() === "zh-Hans"}
+                  onClick={() => {
+                    setLang("zh-Hans");
+                    playClick();
+                    notify(t("notify.langZh"), "success");
+                  }}
+                >
+                  {t("more.langZh")}
+                </button>
+                <button
+                  class={lang() === "en" ? "btn sm theme-on" : "btn sm ghost"}
+                  aria-pressed={lang() === "en"}
+                  onClick={() => {
+                    setLang("en");
+                    playClick();
+                    notify(t("notify.langEn"), "success");
+                  }}
+                >
+                  {t("more.langEn")}
                 </button>
               </div>
               <button
@@ -947,9 +973,11 @@ export default function App() {
                   redo();
                   setSheet(null);
                 }}
-                title="快捷键 Y / Shift+Z"
+                title={t("controls.redoTitle")}
               >
-                ⟳ 重做{future().length > 0 ? `（${future().length} 步可重做）` : ""}
+                {future().length > 0
+                  ? t("more.redoCount", { n: future().length })
+                  : t("more.redo")}
               </button>
               <button
                 class="btn"
@@ -958,22 +986,22 @@ export default function App() {
                   setMuted(next);
                   setMutedUi(next);
                   if (!next) playClick();
-                  notify(next ? "已静音" : "已开启音效");
+                  notify(t(next ? "notify.muted" : "notify.unmuted"));
                 }}
               >
-                {mutedUi() ? "🔇 开启音效" : "🔊 静音"}
+                {mutedUi() ? t("more.unmute") : t("more.mute")}
               </button>
               <button class="btn" onClick={() => setSheet("saves")}>
-                存档管理（{saves().length}/20）
+                {t("more.saves", { n: saves().length })}
               </button>
               <button class="btn" onClick={() => setSheet("history")}>
-                回退历史（{past().length}/{MAX_HISTORY}）
+                {t("more.history", { n: past().length, max: MAX_HISTORY })}
               </button>
               <button class="btn" onClick={() => setSheet("ai")}>
-                AI 设置（{aiDepth()} 层）
+                {t("more.ai", { n: aiDepth() })}
               </button>
               <button class="btn ghost" onClick={() => setSheet("help")}>
-                玩法说明
+                {t("more.help")}
               </button>
               <button
                 class="btn ghost"
@@ -983,14 +1011,14 @@ export default function App() {
                   setFuture([]);
                   persist();
                   setSheet(null);
-                  notify("已清空回退历史");
+                  notify(t("notify.historyCleared"));
                 }}
               >
-                清空历史
+                {t("more.clear")}
               </button>
               <Show when={installEvt()}>
                 <button class="btn ghost" onClick={installApp}>
-                  ⬇ 安装应用
+                  {t("more.install")}
                 </button>
               </Show>
             </div>
@@ -998,29 +1026,24 @@ export default function App() {
 
           <section class="card" id="card-help">
             <div class="card-head">
-              <h2>玩法说明</h2>
+              <h2>{t("help.title")}</h2>
             </div>
-            <p class="muted">合并数字，拼出 2048！方向键 / WASD 或滑动棋盘移动合并。</p>
-            <h3 class="help-h">怎么玩</h3>
+            <p class="muted">{t("help.lead")}</p>
+            <h3 class="help-h">{t("help.howH")}</h3>
             <p class="muted">
-              滑动棋盘或使用方向键 / WASD 移动方块，相同数字相撞即合并。拼出{" "}
-              <strong>2048</strong> 会响一声庆祝，之后照玩不误，目标就是无止境地刷更高分。
+              {t("help.howP1")} <strong>2048</strong> {t("help.howP2")}
             </p>
-            <h3 class="help-h">快捷键</h3>
+            <h3 class="help-h">{t("help.keysH")}</h3>
             <p class="muted">
-              <kbd>←↑↓→</kbd> 移动 · <kbd>Z</kbd> 撤销 · <kbd>Shift+Z</kbd>/
-              <kbd>Y</kbd> 重做 · <kbd>G</kbd> AI 托管 · <kbd>N</kbd> 新开一局
+              <kbd>←↑↓→</kbd> {t("help.kMove")} · <kbd>Z</kbd> {t("help.kUndo")} ·{" "}
+              <kbd>Shift+Z</kbd>/<kbd>Y</kbd> {t("help.kRedo")} · <kbd>G</kbd> {t("help.kAi")} ·{" "}
+              <kbd>N</kbd> {t("help.kNew")}
             </p>
-            <h3 class="help-h">AI 托管</h3>
+            <h3 class="help-h">{t("help.aiH")}</h3>
+            <p class="muted">{t("help.aiP")}</p>
+            <h3 class="help-h">{t("help.saveH")}</h3>
             <p class="muted">
-              点「🤖 AI 托管」或按 <kbd>G</kbd> 让 AI 接管棋盘，每秒走 2
-              步，适合泡杯茶慢慢看。托管中可随时手动走棋、撤销，或再按一次停止；终局时会自动停下。
-            </p>
-            <h3 class="help-h">存档与回退</h3>
-            <p class="muted">
-              每一次有效移动都会记入历史，最多保留 {MAX_HISTORY}{" "}
-              步，可随时撤销 / 重做，也可在时间线点任意一步直接跳回。「手动存档」可把任意局面存成多个档位，支持覆盖、删除、导出
-              JSON 与导入恢复。刷新页面会自动恢复上次进度。
+              {t("help.saveP1")} {MAX_HISTORY} {t("help.saveP2")}
             </p>
           </section>
         </aside>
@@ -1031,10 +1054,10 @@ export default function App() {
       </Show>
 
       <footer class="foot">
-        <span>从容 2048 · 纯前端单机版 · 进度保存在本机浏览器</span>
+        <span>{t("foot.note")}</span>
         <span class="dot">·</span>
         <span>
-          最大方块 <strong>{maxTile(tiles()) || "—"}</strong>
+          {t("foot.maxTile")} <strong>{maxTile(tiles()) || "—"}</strong>
         </span>
       </footer>
 
