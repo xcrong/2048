@@ -1,0 +1,95 @@
+/* 计分 */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.stat {
+  background: var(--box);
+  border-radius: 3px;
+  padding: 8px 4px 6px;
+  text-align: center;
+  color: #fff;
+}
+.stat-label {
+  display: block;
+  /* 11px->12px 并提亮加粗：棕底上的浅字过小过淡，尽量接近 AA，大字体系不变 */
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #fff;
+}
+.stat-num {
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1.2;
+}
+.stat-max {
+  font-size: 12px;
+  font-weight: normal;
+  color: #fff;
+}
+
+.history-bar {
+  position: relative;
+  height: 26px;
+  border-radius: 3px;
+  background: #eee4da;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.history-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #b8aa98;
+}
+.history-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  /* 12px->12.5px 并加深加粗：原 #776e65 在 #eee4da 上对比不足 */
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4e4740;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.controls .btn {
+  flex: 1;
+  white-space: nowrap;
+  /* 首屏主按钮触控高度：原约 37px，提到 42px 达标，用 min-height 不压成 1 行 */
+  min-height: 42px;
+}
+.btn.ai-on {
+  background: #6aa84f;
+  color: #f9f6f2;
+}
+.btn.ai-on:hover {
+  background: #5d9744;
+}
+
+/* AI 设置 */
+.ai-setting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 2px;
+}
+.ai-range-min,
+.ai-range-max {
+  font-size: 12px;
+  color: var(--text-light);
+  flex: none;
+}
+.ai-range {
+  flex: 1;
+  accent-color: var(--btn);
+  cursor: pointer;
+}
+

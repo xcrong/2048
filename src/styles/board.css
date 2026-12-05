@@ -1,0 +1,137 @@
+/* 棋盘 */
+.board-wrap {
+  display: contents;
+}
+.board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--board);
+  border-radius: var(--radius);
+  padding: 12px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cells {
+  position: absolute;
+  inset: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 10px;
+}
+.cell {
+  background: var(--cell);
+  border-radius: 3px;
+}
+.tiles {
+  position: absolute;
+  inset: 12px;
+}
+.tile-slot {
+  position: absolute;
+  padding: 5px;
+}
+.tile {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  font-weight: bold;
+  font-size: 44px;
+  color: #f9f6f2;
+  background: #3c3a32;
+}
+.tile[data-len="3"] {
+  font-size: 36px;
+}
+.tile[data-len="4"] {
+  font-size: 29px;
+}
+.tile[data-len="5"] {
+  font-size: 24px;
+}
+
+/* 经典配色 */
+.v2 {
+  background: #eee4da;
+  color: #776e65;
+}
+.v4 {
+  background: #ede0c8;
+  color: #776e65;
+}
+.v8 {
+  background: #f2b179;
+}
+.v16 {
+  background: #f59563;
+}
+.v32 {
+  background: #f67c5f;
+}
+.v64 {
+  background: #f65e3b;
+}
+.v128 {
+  background: #edcf72;
+  color: #f9f6f2;
+}
+.v256 {
+  background: #edcc61;
+}
+.v512 {
+  background: #edc850;
+}
+.v1024 {
+  background: #edc53f;
+}
+.v2048 {
+  background: #edc22e;
+}
+
+/* 遮罩 */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  background: rgba(238, 228, 218, 0.73);
+}
+.overlay-card {
+  text-align: center;
+}
+.overlay-seal {
+  font-size: 40px;
+  font-weight: bold;
+  color: var(--text);
+}
+.overlay-seal.dim {
+  color: var(--text);
+}
+.overlay-card p {
+  margin: 8px 0 14px;
+  color: var(--text);
+}
+.overlay-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+/* 终局按钮悬浮于棋盘上，不占页面高度预算，直接按 40px 线 */
+.overlay-btns .btn {
+  min-height: 40px;
+}
+
+.hint {
+  text-align: center;
+  color: var(--text-light);
+  font-size: 12px;
+  margin: 10px 0 0;
+  line-height: 1.7;
+}
