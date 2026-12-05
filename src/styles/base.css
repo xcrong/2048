@@ -22,6 +22,45 @@ body {
 :focus-visible {
   outline: 2px solid var(--btn);
   outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+  border-radius: 4px;
+}
+::selection {
+  background: var(--btn);
+  color: var(--btn-text);
+}
+/* 桌面端细滚动条：侧栏 / 存档 / 时间线共用，移动端保持原生手感 */
+@media (min-width: 900px) {
+  .side-col,
+  .history-list,
+  .save-list {
+    scrollbar-width: thin;
+    scrollbar-color: var(--input-border) transparent;
+  }
+  .side-col::-webkit-scrollbar,
+  .history-list::-webkit-scrollbar,
+  .save-list::-webkit-scrollbar {
+    width: 8px;
+  }
+  .side-col::-webkit-scrollbar-thumb,
+  .history-list::-webkit-scrollbar-thumb,
+  .save-list::-webkit-scrollbar-thumb {
+    background: var(--input-border);
+    border-radius: 8px;
+  }
+  .side-col::-webkit-scrollbar-track,
+  .history-list::-webkit-scrollbar-track,
+  .save-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 /* RTL（阿拉伯语）：右上拉菜单贴左边缘，通知堆叠镜像到左侧，其余 flex/grid 跟随 dir 自动镜像 */
 [dir="rtl"] .menu-pop-right {

@@ -50,6 +50,14 @@
   --list-bg: #191919;
   --list-border: #000000;
   --card-border: #3a3a3a;
+  --card-bg: #191919;
+  --card-shadow: 8px 8px 0 rgba(0, 0, 0, 0.45);
+  --elev-sm: 0 4px 0 rgba(0, 0, 0, 0.35);
+  --board-shadow-desktop: 8px 8px 0 rgba(0, 0, 0, 0.45);
+  --focus-ring: 0 0 0 2px #ffd83d;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-med: 180ms;
   --count-bg: #333333;
   --count-text: #ffd83d;
   --empty-border: #5a5a5a;

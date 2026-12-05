@@ -768,6 +768,9 @@ export default function App() {
           <div
             ref={boardRef}
             class="board"
+            tabindex={0}
+            role="application"
+            aria-label="2048"
             style={boardPx() > 0 ? { width: `${boardPx()}px` } : undefined}
           >
             <div class="cells">
@@ -787,7 +790,7 @@ export default function App() {
                       height: `${100 / SIZE}%`,
                     }}
                   >
-                    <div class={`tile v${tile.value}`} data-len={String(tile.value).length}>
+                    <div class={`tile v${tile.value}${tile.isNew ? " is-new" : ""}${tile.merged ? " is-merged" : ""}`} data-len={String(tile.value).length}>
                       {tile.value}
                     </div>
                   </div>
@@ -818,10 +821,10 @@ export default function App() {
           </div>
 
           <div class="controls">
-            <button class="btn primary" onClick={() => startFresh(true)} title={t("controls.newTitle")}>
+            <button class="btn primary" onClick={() => startFresh(true)} title={t("controls.newTitle")} aria-keyshortcuts="n">
               <FitLabel text={t("controls.new")} />
             </button>
-            <button class="btn" disabled={!canUndo()} onClick={undo} title={t("controls.undoTitle")}>
+            <button class="btn" disabled={!canUndo()} onClick={undo} title={t("controls.undoTitle")} aria-keyshortcuts="z">
               <FitLabel text={t("controls.undo")} />
             </button>
             <button
@@ -829,6 +832,7 @@ export default function App() {
               disabled={!canRedo()}
               onClick={redo}
               title={t("controls.redoTitle")}
+              aria-keyshortcuts="y"
             >
               <FitLabel text={t("controls.redo")} />
             </button>
@@ -836,6 +840,8 @@ export default function App() {
               class={aiOn() ? "btn ai-on" : "btn"}
               onClick={toggleAi}
               title={t("controls.aiTitle")}
+              aria-keyshortcuts="g"
+              aria-pressed={aiOn()}
             >
               <FitLabel text={aiOn() ? t("controls.aiStop") : t("controls.aiStart")} />
             </button>

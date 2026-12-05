@@ -335,35 +335,163 @@
 /* 桌面端：宽版双栏，棋盘左、功能右，侧栏框内滚动 */
 @media (min-width: 900px) {
   .page {
-    max-width: 1020px;
-    padding: 24px 32px 16px;
+    max-width: 1080px;
+    padding: 26px 32px 18px;
   }
+  /* 顶栏：收紧标题，释放纵向空间给棋盘；操作区垂直居中 */
   .topbar {
-    margin-bottom: 14px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .top-title {
+    min-width: 0;
+  }
+  .title {
+    font-size: 44px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+  .subtitle {
+    margin: 5px 0 0;
+    font-size: 13.5px;
+    opacity: 0.9;
+  }
+  .top-actions {
+    align-items: center;
+    gap: 8px;
+    padding-top: 0;
+  }
+  .top-actions .btn {
+    min-height: 38px;
   }
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 500px) minmax(320px, 1fr);
-    gap: 32px;
+    grid-template-columns: minmax(0, 520px) minmax(340px, 1fr);
+    gap: 28px;
     align-items: stretch;
     padding-bottom: 4px;
   }
+  /* 左列：纵向 flex，棋盘区弹性居中，矮屏不再裁掉按钮 */
   .board-col {
+    display: flex;
+    flex-direction: column;
     min-height: 0;
     overflow: hidden;
   }
+  .board-wrap {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    padding: 2px;
+  }
   .board {
     margin: 0 auto;
-    width: min(100%, calc(100vh - 400px));
-    width: min(100%, max(240px, calc(100dvh - 400px)));
+    width: min(100%, calc(100vh - 380px));
+    width: min(100%, max(280px, calc(100dvh - 380px)));
+    max-width: 520px;
+    box-shadow: var(--board-shadow, none);
   }
+  /* 桌面端棋盘投影：classic 用柔和大阴影，mc 沿用体素阴影 */
+  [data-theme="classic"] .board {
+    box-shadow: var(--board-shadow-desktop);
+  }
+  .board:focus-visible {
+    outline: 2px solid var(--btn);
+    outline-offset: 3px;
+  }
+  /* 计分：更稳的四宫格，数字更大、呼吸感更强 */
+  .stats {
+    gap: 10px;
+    margin-bottom: 10px;
+    flex: none;
+  }
+  .stat {
+    border-radius: var(--radius);
+    padding: 10px 4px 8px;
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    opacity: 0.92;
+  }
+  .stat-num {
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+  }
+  .history-bar {
+    height: 28px;
+    flex: none;
+    margin-bottom: 12px;
+  }
+  /* 操作区：主次分明，新开局为实心主按钮，撤销/重做为次级 */
+  .controls {
+    gap: 10px;
+    margin-bottom: 0;
+    flex: none;
+  }
+  .controls .btn {
+    padding: 12px 16px;
+    font-size: 14.5px;
+    min-height: 46px;
+  }
+  .controls .btn:not(.primary):not(.ai-on) {
+    background: var(--ghost-bg);
+    color: var(--ghost-text);
+  }
+  .controls .btn:not(.primary):not(.ai-on):hover:not(:disabled) {
+    background: var(--ghost-bg);
+    filter: brightness(0.97);
+  }
+  .controls .btn.primary {
+    box-shadow: var(--elev-sm, none);
+  }
+  .controls .btn.ai-on {
+    animation: ai-glow 2.2s ease-in-out infinite;
+  }
+  .hint {
+    flex: none;
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    opacity: 0.9;
+  }
+  /* 右列：真卡片堆叠，配合投影与圆角，结束“裸分隔线”观感 */
   .side-col {
     margin-top: 0;
     min-height: 0;
     height: 100%;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding-right: 4px;
+    gap: 16px;
+    padding: 2px 6px 10px 2px;
+    scrollbar-gutter: stable;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--list-border);
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    padding: 18px;
+  }
+  .card h2 {
+    font-size: 15.5px;
+    letter-spacing: 0.01em;
+  }
+  .card-head {
+    margin-bottom: 12px;
+  }
+  .history-list {
+    height: 216px;
+  }
+  .save-list {
+    max-height: 300px;
+  }
+  .foot {
+    margin-top: 12px;
+    padding-top: 10px;
+    justify-content: center;
+    font-size: 12.5px;
   }
   /* 桌面端通知放右上角，与顶栏对齐 */
   .toast-stack {
@@ -375,10 +503,6 @@
     font-size: 13.5px;
     padding: 10px 16px;
   }
-  .controls .btn {
-    padding: 12px 18px;
-    font-size: 15px;
-  }
   /* 桌面端：更多入口只服务移动端，桌面保持原 4 按钮 + 侧栏常显 */
   .more-btn {
     display: none;
@@ -388,5 +512,36 @@
   }
   #card-more {
     display: none;
+  }
+}
+/* 悬停设备专属：上浮反馈只给鼠标，避免触屏粘滞 */
+@media (hover: hover) and (min-width: 900px) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.99);
+  }
+  .stat:hover {
+    transform: translateY(-1px);
+  }
+  .save-item:hover {
+    transform: translateX(2px);
+  }
+  [dir="rtl"] .save-item:hover {
+    transform: translateX(-2px);
+  }
+}
+/* 宽屏：拉开呼吸感，棋盘上限跟上 */
+@media (min-width: 1200px) {
+  .page {
+    max-width: 1120px;
+  }
+  .layout {
+    gap: 32px;
+    grid-template-columns: minmax(0, 540px) minmax(360px, 1fr);
+  }
+  .board {
+    max-width: 540px;
   }
 }

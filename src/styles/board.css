@@ -33,6 +33,9 @@
 .tile-slot {
   position: absolute;
   padding: 5px;
+  transition:
+    left var(--dur-fast, 120ms) var(--ease-out, cubic-bezier(0.2, 0.7, 0.3, 1)),
+    top var(--dur-fast, 120ms) var(--ease-out, cubic-bezier(0.2, 0.7, 0.3, 1));
 }
 .tile {
   width: 100%;
@@ -47,6 +50,33 @@
   font-size: 44px;
   color: var(--tile-default-text);
   background: var(--tile-default-bg);
+}
+.tile.is-new {
+  animation: tile-appear var(--dur-med, 180ms) var(--ease-out, ease);
+}
+.tile.is-merged {
+  animation: tile-merge 200ms var(--ease-out, ease);
+}
+@keyframes tile-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes tile-merge {
+  0% {
+    transform: scale(0.85);
+  }
+  55% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 .tile[data-len="3"] {
   font-size: 36px;
@@ -113,9 +143,29 @@
   place-items: center;
   border-radius: var(--radius);
   background: var(--overlay-bg);
+  animation: overlay-in var(--dur-med, 180ms) var(--ease-out, ease);
+}
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .overlay-card {
   text-align: center;
+  animation: overlay-card-in 220ms var(--ease-out, ease);
+}
+@keyframes overlay-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 .overlay-seal {
   font-family: var(--font-display);

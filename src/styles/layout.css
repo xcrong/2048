@@ -60,9 +60,17 @@
   justify-content: center;
   min-height: 36px;
   line-height: 1.3;
+  transition:
+    background var(--dur-fast, 120ms) var(--ease-out, ease),
+    transform var(--dur-fast, 120ms) var(--ease-out, ease),
+    box-shadow var(--dur-med, 180ms) var(--ease-out, ease),
+    opacity var(--dur-fast, 120ms) ease;
 }
 .btn:hover:not(:disabled) {
   background: var(--btn-hover);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
 }
 .btn:disabled {
   /* 原 opacity .45 在棕底白字下对比过低，提到 .65 仍可辨 disabled，hover 已禁 */
@@ -161,6 +169,18 @@ kbd {
   border-radius: var(--radius);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
   padding: 12px;
+  animation: menu-pop-in var(--dur-fast, 120ms) var(--ease-out, ease);
+  transform-origin: top right;
+}
+@keyframes menu-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 /* 右上按钮的下拉框贴右边缘展开 */
 .menu-pop-right {

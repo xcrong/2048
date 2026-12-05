@@ -153,13 +153,12 @@ export function moveTiles(
       const v = next[r][c];
       if (!v) continue;
       let picked: Tile | undefined;
-      // 优先找同值未使用的旧 tile
+      // 优先找同值未使用的旧 tile：这只是平移，沿用 id，不算合并
       const pool = byValue.get(v)?.filter((t) => !used.has(t.id));
       if (pool && pool.length) {
         picked = pool[0];
         used.add(picked.id);
-        result.push({ ...picked, row: r, col: c, isNew: false, merged: true });
-        merges.push([r, c]);
+        result.push({ ...picked, row: r, col: c, isNew: false, merged: false });
       } else {
         // 合并产生的新 tile（值为 sum），找两个一半值的旧 tile 标记已用
         const half = v / 2;
