@@ -80,13 +80,14 @@ export default function App() {
   const [saveName, setSaveName] = createSignal("");
   const [installEvt, setInstallEvt] = createSignal<any>(null);
   const [mutedUi, setMutedUi] = createSignal(false);
-  /** 移动端底部抽屉：存档 / 历史 / AI 设置 / 帮助各用独立弹窗，不共用 */
-  type SheetKind = "saves" | "history" | "ai" | "help";
+  /** 移动端底部抽屉：存档 / 历史 / AI 设置 / 帮助 / 更多各用独立弹窗，不共用 */
+  type SheetKind = "saves" | "history" | "ai" | "help" | "more";
   const SHEET_TITLES: Record<SheetKind, string> = {
     saves: "手动存档",
     history: "回退历史",
     ai: "AI 设置",
     help: "玩法说明",
+    more: "更多功能",
   };
   const [sheet, setSheet] = createSignal<SheetKind | null>(null);
   const [aiOn, setAiOn] = createSignal(false);
@@ -568,13 +569,15 @@ export default function App() {
   return (
     <div class="page">
       <header class="topbar">
-        <div>
+        <div class="top-title">
           <h1 class="title">从容 2048</h1>
           <p class="subtitle">合并数字，拼出 2048！</p>
         </div>
         <div class="top-actions">
           <button
-            class="btn ghost sm"
+            class="btn ghost sm icon-btn"
+            aria-label={mutedUi() ? "取消静音" : "静音"}
+            title={mutedUi() ? "取消静音" : "静音"}
             onClick={() => {
               const next = !mutedUi();
               setMuted(next);
@@ -583,15 +586,26 @@ export default function App() {
               notify(next ? "已静音" : "已开启音效");
             }}
           >
-            {mutedUi() ? "静音" : "音效"}
+            <span class="top-ico" aria-hidden="true">
+              {mutedUi() ? "🔇" : "🔊"}
+            </span>
+            <span class="top-btn-text">{mutedUi() ? "静音" : "音效"}</span>
           </button>
           <Show when={installEvt()}>
-            <button class="btn ghost" onClick={installApp}>
+            <button class="btn ghost install-top" onClick={installApp}>
               ⬇ 安装应用
             </button>
           </Show>
-          <button class="btn ghost sm" onClick={() => gotoCard("help", "card-help")}>
-            玩法说明
+          <button
+            class="btn ghost sm icon-btn"
+            aria-label="玩法说明"
+            title="玩法说明"
+            onClick={() => gotoCard("help", "card-help")}
+          >
+            <span class="top-ico" aria-hidden="true">
+              ⓘ
+            </span>
+            <span class="top-btn-text">玩法说明</span>
           </button>
         </div>
       </header>
@@ -630,45 +644,6 @@ export default function App() {
                   ? `历史已满（保留最近 ${MAX_HISTORY} 步）`
                   : `已记录 ${past().length} 步 · 最多 ${MAX_HISTORY} 步`}
             </span>
-          </div>
-
-          <div class="controls">
-            <button class="btn primary" onClick={() => startFresh(true)} title="快捷键 N">
-              新开一局
-            </button>
-            <button class="btn" disabled={!canUndo()} onClick={undo} title="快捷键 Z">
-              ⟲ 撤销
-            </button>
-            <button
-              class="btn"
-              disabled={!canRedo()}
-              onClick={redo}
-              title="快捷键 Y / Shift+Z"
-            >
-              ⟳ 重做
-            </button>
-            <button
-              class={aiOn() ? "btn ai-on" : "btn"}
-              onClick={toggleAi}
-              title="快捷键 G：AI 自动游玩，每秒 2 步"
-            >
-              {aiOn() ? "⏸ 停止托管" : "🤖 AI 托管"}
-            </button>
-          </div>
-
-          <div class="mobile-tabs" role="navigation" aria-label="更多功能">
-            <button class="btn sm" onClick={() => gotoCard("saves", "card-saves")}>
-              存档
-            </button>
-            <button class="btn sm" onClick={() => gotoCard("history", "card-history")}>
-              历史
-            </button>
-            <button class="btn sm" onClick={() => gotoCard("ai", "card-ai")}>
-              AI 设置
-            </button>
-            <button class="btn ghost sm" onClick={() => gotoCard("help", "card-help")}>
-              帮助
-            </button>
           </div>
 
           <div ref={wrapRef} class="board-wrap">
@@ -721,6 +696,38 @@ export default function App() {
               </div>
             </Show>
           </div>
+          </div>
+
+          <div class="controls">
+            <button class="btn primary" onClick={() => startFresh(true)} title="快捷键 N">
+              新开一局
+            </button>
+            <button class="btn" disabled={!canUndo()} onClick={undo} title="快捷键 Z">
+              ⟲ 撤销
+            </button>
+            <button
+              class="btn redo-btn"
+              disabled={!canRedo()}
+              onClick={redo}
+              title="快捷键 Y / Shift+Z"
+            >
+              ⟳ 重做
+            </button>
+            <button
+              class={aiOn() ? "btn ai-on" : "btn"}
+              onClick={toggleAi}
+              title="快捷键 G：AI 自动游玩，每秒 2 步"
+            >
+              {aiOn() ? "⏸ 停止托管" : "🤖 AI 托管"}
+            </button>
+            <button
+              class="btn more-btn"
+              onClick={() => setSheet("more")}
+              aria-label="更多功能：重做、存档、历史、AI 设置、帮助"
+              title="更多功能"
+            >
+              ⋯更多
+            </button>
           </div>
 
           <p class="hint">方向键 / WASD 或滑动棋盘移动 · Z 撤销 · Y 重做 · G 托管</p>
@@ -889,10 +896,72 @@ export default function App() {
             </div>
           </section>
 
+          <section class="card" id="card-more">
+            <div class="card-head">
+              <h2>更多功能</h2>
+            </div>
+            <div class="more-list">
+              <button
+                class="btn"
+                disabled={!canRedo()}
+                onClick={() => {
+                  redo();
+                  setSheet(null);
+                }}
+                title="快捷键 Y / Shift+Z"
+              >
+                ⟳ 重做{future().length > 0 ? `（${future().length} 步可重做）` : ""}
+              </button>
+              <button
+                class="btn"
+                onClick={() => {
+                  const next = !mutedUi();
+                  setMuted(next);
+                  setMutedUi(next);
+                  if (!next) playClick();
+                  notify(next ? "已静音" : "已开启音效");
+                }}
+              >
+                {mutedUi() ? "🔇 开启音效" : "🔊 静音"}
+              </button>
+              <button class="btn" onClick={() => setSheet("saves")}>
+                存档管理（{saves().length}/20）
+              </button>
+              <button class="btn" onClick={() => setSheet("history")}>
+                回退历史（{past().length}/{MAX_HISTORY}）
+              </button>
+              <button class="btn" onClick={() => setSheet("ai")}>
+                AI 设置（{aiDepth()} 层）
+              </button>
+              <button class="btn ghost" onClick={() => setSheet("help")}>
+                玩法说明
+              </button>
+              <button
+                class="btn ghost"
+                disabled={past().length === 0 && future().length === 0}
+                onClick={() => {
+                  setPast([]);
+                  setFuture([]);
+                  persist();
+                  setSheet(null);
+                  notify("已清空回退历史");
+                }}
+              >
+                清空历史
+              </button>
+              <Show when={installEvt()}>
+                <button class="btn ghost" onClick={installApp}>
+                  ⬇ 安装应用
+                </button>
+              </Show>
+            </div>
+          </section>
+
           <section class="card" id="card-help">
             <div class="card-head">
               <h2>玩法说明</h2>
             </div>
+            <p class="muted">合并数字，拼出 2048！方向键 / WASD 或滑动棋盘移动合并。</p>
             <h3 class="help-h">怎么玩</h3>
             <p class="muted">
               滑动棋盘或使用方向键 / WASD 移动方块，相同数字相撞即合并。拼出{" "}

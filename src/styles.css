@@ -634,6 +634,47 @@ kbd {
 
 /* 移动端：一屏单列，棋盘按剩余高度自适应，功能区收进底部抽屉 */
 @media (max-width: 899px) {
+  /* 顶栏压成一行：标题 23px + 两个 40px 图标按钮，副标题进帮助卡 */
+  .topbar {
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .top-title {
+    flex: 1;
+    min-width: 0;
+  }
+  .title {
+    font-size: 23px;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .subtitle {
+    display: none;
+  }
+  .top-actions {
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding-top: 0;
+    flex-wrap: nowrap;
+  }
+  .top-actions .icon-btn {
+    min-height: 40px;
+    min-width: 40px;
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  .top-ico {
+    font-size: 18px;
+    line-height: 1;
+  }
+  .top-btn-text {
+    display: none;
+  }
+  .install-top {
+    display: none;
+  }
   .layout {
     display: flex;
     flex-direction: column;
@@ -651,36 +692,49 @@ kbd {
     flex: none;
   }
   .stats {
+    order: 1;
     margin-bottom: 6px;
   }
   .history-bar {
+    order: 2;
     margin-bottom: 6px;
   }
   .controls {
-    /* 2 行布局不变，margin 收 2px 抵消按钮加高，保住棋盘高度 */
-    margin-bottom: 6px;
-  }
-  .mobile-tabs {
-    display: flex;
-    gap: 8px;
+    /* 底栏 3+1：一行 4 个（新开 / 撤销 / AI托管 / 更多，重做进更多），视觉在下、DOM 也在下 */
+    order: 4;
     flex: none;
-    /* 保持一行 4 个，margin 收 2px 抵消加高 */
-    margin-bottom: 6px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    /* 间距放上面（棋盘与底栏之间），下面归零靠 .page 底 padding + 自带 safe-area，避免双倍安全区挤棋盘 */
+    margin: 8px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  .mobile-tabs .btn {
-    flex: 1;
-    /* 原约 32px，提到 40px 达标；横向 padding 收窄保证一行不换行 */
-    min-height: 40px;
-    padding: 8px 6px;
+  .controls .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 4px;
     font-size: 13px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .controls .redo-btn {
+    display: none;
+  }
+  .controls .more-btn {
+    flex: 1;
+  }
+  .mobile-tabs {
+    display: none;
   }
   .board {
     width: 100%;
     min-width: 0;
   }
-  /* 棋盘外框：占满上方内容剩下的全部空间，尺寸由 JS 实测后写入 */
+  /* 棋盘外框：占中间剩余全部空间并居中，尺寸由 JS 实测 min(宽,高) 写入；搬动后高度只大不小 */
   .board-wrap {
+    order: 3;
     display: grid;
     place-items: center;
     flex: 1;
@@ -740,10 +794,23 @@ kbd {
   .side-col.show-saves #card-saves,
   .side-col.show-history #card-history,
   .side-col.show-ai #card-ai,
-  .side-col.show-help #card-help {
+  .side-col.show-help #card-help,
+  .side-col.show-more #card-more {
     display: block;
     border-top: 0;
     padding-top: 0;
+  }
+  /* 更多菜单：纵向大按钮，拇指友好 */
+  .more-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+  .more-list .btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
   }
 }
 
@@ -756,25 +823,27 @@ kbd {
       ) calc(10px + env(safe-area-inset-left, 0px));
   }
   .title {
-    font-size: 32px;
+    font-size: 22px;
   }
   .subtitle {
-    font-size: 12px;
-    margin-top: 4px;
+    display: none;
   }
   .topbar {
     align-items: center;
     margin-bottom: 6px;
+    flex-wrap: nowrap;
   }
   .top-actions {
     padding-top: 0;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: flex-end;
+    gap: 6px;
   }
   .top-actions .btn {
-    /* 次要按钮按 36px 线，不跟主按钮抢高度 */
-    min-height: 36px;
-    padding: 7px 12px;
+    /* 顶栏图标按钮按 40px 线，保证可点区 */
+    min-height: 40px;
+    min-width: 40px;
+    padding: 8px 10px;
   }
   .btn {
     padding: 9px 14px;
@@ -809,10 +878,24 @@ kbd {
     padding: 10px;
   }
   .controls {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 6px;
+    /* 底栏：间距放上面，下面归零，safe-area 由 .page 底 padding 兜底 + 这里补一层防小横条误触（env 为 0 时无影响） */
+    margin: 8px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   .controls .btn {
-    flex: 1 1 40%;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 4px;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .controls .redo-btn {
+    display: none;
   }
   .cells,
   .tiles {
@@ -909,6 +992,16 @@ kbd {
   .controls .btn {
     padding: 12px 18px;
     font-size: 15px;
+  }
+  /* 桌面端：更多入口只服务移动端，桌面保持原 4 按钮 + 侧栏常显 */
+  .more-btn {
+    display: none;
+  }
+  .top-ico {
+    display: none;
+  }
+  #card-more {
+    display: none;
   }
 }
 
